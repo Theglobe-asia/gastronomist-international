@@ -5,7 +5,7 @@ import { FaInstagram, FaFacebook } from "react-icons/fa"
 import { useLanguage } from "@/components/LanguageProvider"
 
 export default function Footer() {
-  const { t, language } = useLanguage()
+  const { t } = useLanguage()
   return (
     <footer className="gi-footer">
       <div className="gi-footer-inner">
@@ -14,7 +14,6 @@ export default function Footer() {
           <Link href="/about">{t("nav.about")}</Link>
           <Link href="/editorial-magazine">{t("nav.editorialMagazine")}</Link>
           <Link href="/chefs">{t("nav.chefs")}</Link>
-          <Link href="/membership-fee">{language === "ru" ? "Членский взнос" : "Membership fee"}</Link>
           <Link href="/shop">{t("nav.shop")}</Link>
         </nav>
         <div className="gi-footer-social">

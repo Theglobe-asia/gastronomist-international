@@ -41,7 +41,6 @@ export default function Header({ children }: { children: ReactNode }) {
     { id: "organization", label: ru ? "Организация" : "Organization", icon: HiOutlineInformationCircle, links: [
       { href: "/about", label: t("nav.about") },
       { href: "/#recognition", label: ru ? "Признание" : "Recognition" },
-      { href: "/membership-fee", label: ru ? "Членский взнос" : "Membership fee" },
     ] },
     { id: "shop", label: t("nav.shop"), icon: HiOutlineShoppingBag, href: "/shop" },
     { id: "verify", label: ru ? "Проверка сертификата" : "Verify certificate", icon: HiOutlineShieldCheck, href: "/#certificate-verifier" },
