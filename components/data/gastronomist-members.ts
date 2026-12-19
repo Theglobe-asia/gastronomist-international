@@ -729,10 +729,49 @@ function localizeMember<T extends ChefDirectoryMember | AboutLeaderMember>(
   } as T
 }
 
+export type ChefDirectoryRegion =
+  | "All"
+  | "Asia"
+  | "Europe"
+  | "Americas"
+  | "Oceania"
+  | "GCC — Middle East"
+
+// Match the canonical English location rather than the translated display label.
+// The directory uses the UN M49 country grouping for Russia, Kyrgyzstan,
+// Italy and North Macedonia; GCC remains its existing separate filter.
+const chefDirectoryLocationRegions = new Map<string, Exclude<ChefDirectoryRegion, "All">>([
+  ["asia", "Asia"],
+  ["europe", "Europe"],
+  ["americas", "Americas"],
+  ["oceania", "Oceania"],
+  ["gcc — middle east", "GCC — Middle East"],
+  ["russia", "Europe"],
+  ["italy", "Europe"],
+  ["north macedonia", "Europe"],
+  ["kyrgyzstan", "Asia"],
+])
+
+function matchesChefDirectoryRegion(
+  member: ChefDirectoryMember,
+  region: ChefDirectoryRegion
+): boolean {
+  if (region === "All") return true
+
+  // Multi-country profiles qualify for each represented region, once per list.
+  // Unknown future locations remain available in All until classified.
+  return member.region
+    .split("/")
+    .some((location) => chefDirectoryLocationRegions.get(location.trim().toLowerCase()) === region)
+}
+
 export function getLocalizedChefDirectoryMembers(
-  language: MemberLanguage = "en"
+  language: MemberLanguage = "en",
+  region: ChefDirectoryRegion = "All"
 ): ChefDirectoryMember[] {
-  return chefDirectoryMembers.map((member) => localizeMember(member, language))
+  return chefDirectoryMembers
+    .filter((member) => matchesChefDirectoryRegion(member, region))
+    .map((member) => localizeMember(member, language))
 }
 
 export function getLocalizedAboutLeadershipMembers(

@@ -182,16 +182,10 @@ export default function ChefsPage() {
     { label: copy.statsModernGastronomy, value: copy.statsInnovation, icon: HiOutlineSparkles },
   ]
 
-  const filtered = useMemo(() => {
-    if (region === "All") return chefs
-
-    const selectedRegion = regionOptions.find((item) => item.value === region)
-    const selectedRegionLabel = selectedRegion
-      ? selectedRegion[language]
-      : region
-
-    return chefs.filter((chef) => chef.region === selectedRegionLabel)
-  }, [chefs, language, region])
+  const filtered = useMemo(
+    () => getLocalizedChefDirectoryMembers(language, region),
+    [language, region]
+  )
 
   return (
     <main className="chefs-page">
@@ -267,6 +261,7 @@ export default function ChefsPage() {
                   key={item.value}
                   type="button"
                   onClick={() => setRegion(item.value)}
+                  aria-pressed={active}
                   className={active ? "active" : ""}
                 >
                   {item[language]}
@@ -285,6 +280,7 @@ export default function ChefsPage() {
         </div>
 
         <MotionSection
+          key={region}
           className="chefs-grid"
           variants={containerVariants}
           initial="hidden"
