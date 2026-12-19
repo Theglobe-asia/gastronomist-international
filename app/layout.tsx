@@ -1,4 +1,4 @@
-﻿import "./globals.css"
+import "./globals.css"
 import type { Metadata, Viewport } from "next"
 import Header from "@/components/Header"
 import Footer from "@/components/Footer"
@@ -64,35 +64,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#050505] text-neutral-100">
         <LanguageProvider>
-          <div
-            aria-hidden
-            className="pointer-events-none fixed inset-0 z-0"
-            style={{
-              background: `
-                radial-gradient(1200px 620px at 18% -10%, rgba(212,163,54,0.16), transparent 62%),
-                radial-gradient(1000px 520px at 88% 6%, rgba(255,230,160,0.08), transparent 68%),
-                radial-gradient(900px 520px at 50% 110%, rgba(212,163,54,0.08), transparent 72%),
-                linear-gradient(180deg, #050505 0%, #0b0906 46%, #030303 100%)
-              `,
-            }}
-          />
-
-          <div
-            aria-hidden
-            className="pointer-events-none fixed inset-0 z-0 opacity-[0.22]"
-            style={{
-              backgroundImage: `
-                linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)
-              `,
-              backgroundSize: "64px 64px",
-              maskImage:
-                "radial-gradient(circle at center, black 0%, black 46%, transparent 82%)",
-              WebkitMaskImage:
-                "radial-gradient(circle at center, black 0%, black 46%, transparent 82%)",
-            }}
-          />
-
           <script
             dangerouslySetInnerHTML={{
               __html: `
@@ -114,12 +85,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             }}
           />
 
-          <div className="relative z-10 flex min-h-screen flex-col">
-            <Header />
-            <main className="flex-1">{children}</main>
+          <Header>
+            {children}
             <Footer />
-            <ContactWidget />
-          </div>
+          </Header>
+          <ContactWidget />
 
           <BuyMeCoffee />
 

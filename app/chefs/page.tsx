@@ -296,10 +296,13 @@ export default function ChefsPage() {
               key={chef.name}
               variants={cardVariants}
               className="chef-card"
+              role="button"
+              tabIndex={0}
+              onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedChef(chef) } }}
               onClick={() => setSelectedChef(chef)}
             >
               <div className="chef-image">
-                <img src={chef.img} alt={chef.name} />
+                <img src={chef.img} alt={chef.name} loading="lazy" decoding="async" />
               </div>
 
               <div className="chef-content">

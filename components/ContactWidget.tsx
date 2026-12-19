@@ -4,6 +4,7 @@
 import type { FormEvent } from 'react'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { HiOutlineUserPlus } from 'react-icons/hi2'
 import { useLanguage } from '@/components/LanguageProvider'
 
 type SubmissionToastStatus = 'sending' | 'success' | 'error'
@@ -166,13 +167,16 @@ export default function ContactWidget() {
 
   return (
     <>
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="gi-membership-launcher">
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="rounded-2xl border border-yellow-400/50 bg-gradient-to-r from-yellow-500 to-yellow-200 px-5 py-3 font-semibold text-black shadow-lg shadow-yellow-500/20 transition hover:scale-[1.03]"
+          className="gi-membership-launcher-button"
+          aria-label={copy.applyMembership}
+          title={copy.applyMembership}
         >
-          {copy.applyMembership}
+          <HiOutlineUserPlus aria-hidden="true" />
+          <span>{language === "ru" ? "Вступить" : "Join"}</span>
         </button>
       </div>
 
@@ -238,7 +242,7 @@ export default function ContactWidget() {
             onClick={closeModal}
           />
 
-          <div className="relative w-full max-w-2xl overflow-hidden rounded-3xl border border-yellow-400/25 bg-[#070707]/95 p-6 shadow-2xl shadow-black/70">
+          <div className="gi-membership-modal relative w-full max-w-2xl rounded-2xl border border-yellow-400/25 bg-[#10151d] p-4 sm:p-6 shadow-lg">
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0"

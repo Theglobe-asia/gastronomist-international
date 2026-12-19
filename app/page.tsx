@@ -1,27 +1,24 @@
-﻿// app/page.tsx
+// app/page.tsx
 // @ts-nocheck
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
-import {
-  ComposableMap,
-  Geographies,
-  Geography,
-  Graticule,
-  Line,
-  Marker,
-  Sphere,
-} from "react-simple-maps"
+import { useEffect, useState } from "react"
+import dynamic from "next/dynamic"
+import Link from "next/link"
+import { HiArrowUpRight, HiOutlineChevronDown, HiOutlineNewspaper, HiOutlineShieldCheck } from "react-icons/hi2"
 import LatestStory from "@/components/blog/latest-story"
 import { getLatestPost } from "@/components/blog/posts"
 import { getLatestEditorialMagazinePost } from "@/components/editorial-magazine/posts"
 import { useLanguage, type Language } from "@/components/LanguageProvider"
 
+const HolographicEarth = dynamic(() => import("@/components/HolographicEarth"), {
+  ssr: false,
+  loading: () => <div className="gi-earth-placeholder" aria-hidden="true" />,
+})
+
 const ASSET_V = "2026-01-28-1"
 const img = (path: string) => `${path}?v=${ASSET_V}`
 
-const GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json"
-const REAL_AIRPLANE_SRC = "/images/real-airplane.png"
 const REAL_CHEF_HAT_SRC = "/images/chef-hat-no-bg.png"
 
 const HOME_COPY: Record<Language, Record<string, string>> = {
@@ -117,20 +114,6 @@ const POPUP_COPY: Record<Language, Record<string, string>> = {
     readStory: "Читать историю",
   },
 }
-
-const MAP_COPY: Record<Language, Record<string, string>> = {
-  en: {
-    liveEarth: "Live Global Earth",
-    globalHub: "Global Hub",
-    memberPresenceTitle: "Gastronomist Member Presence",
-  },
-  ru: {
-    liveEarth: "Глобальная карта в реальном времени",
-    globalHub: "Глобальный центр",
-    memberPresenceTitle: "Присутствие участников Gastronomist",
-  },
-}
-
 
 const VERIFIER_COPY: Record<Language, any> = {
   en: {
@@ -332,213 +315,6 @@ const NETWORK_STATS_BY_LANGUAGE = {
 }
 
 
-const HUB = {
-  name: "Global Hub",
-  coordinates: [12.4964, 41.9028],
-}
-
-const CITIES = [
-  { name: "Canada", coordinates: [-106.3468, 56.1304] },
-  { name: "United States", coordinates: [-98.5795, 39.8283] },
-  { name: "Mexico", coordinates: [-102.5528, 23.6345] },
-  { name: "Brazil", coordinates: [-51.9253, -14.235] },
-  { name: "United Kingdom", coordinates: [-3.436, 55.3781] },
-  { name: "France", coordinates: [2.2137, 46.2276] },
-  { name: "Spain", coordinates: [-3.7492, 40.4637] },
-  { name: "Italy", coordinates: [12.4964, 41.9028] },
-  { name: "Germany", coordinates: [10.4515, 51.1657] },
-  { name: "UAE", coordinates: [53.8478, 23.4241] },
-  { name: "India", coordinates: [78.9629, 20.5937] },
-  { name: "Thailand", coordinates: [100.9925, 15.87] },
-  { name: "China", coordinates: [104.1954, 35.8617] },
-  { name: "Japan", coordinates: [138.2529, 36.2048] },
-  { name: "Australia", coordinates: [133.7751, -25.2744] },
-  { name: "South Africa", coordinates: [22.9375, -30.5595] },
-]
-
-const MEMBER_PULSE_LOCATIONS = [
-  { name: "France", coordinates: [2.2137, 46.2276], count: "Member Presence" },
-  { name: "Thailand", coordinates: [100.9925, 15.87], count: "Member Presence" },
-  { name: "Saudi Arabia", coordinates: [45.0792, 23.8859], count: "Member Presence" },
-  { name: "Myanmar", coordinates: [95.956, 21.9162], count: "Member Presence" },
-  { name: "Russia", coordinates: [105.3188, 61.524], count: "Member Presence" },
-  { name: "Azerbaijan", coordinates: [47.5769, 40.1431], count: "Member Presence" },
-  { name: "Morocco", coordinates: [-7.0926, 31.7917], count: "Member Presence" },
-  { name: "Philippines", coordinates: [121.774, 12.8797], count: "Member Presence" },
-  { name: "Italy", coordinates: [12.4964, 41.9028], count: "Member Presence" },
-  { name: "Brazil", coordinates: [-51.9253, -14.235], count: "Member Presence" },
-  { name: "Spain", coordinates: [-3.7492, 40.4637], count: "Member Presence" },
-  { name: "Japan", coordinates: [138.2529, 36.2048], count: "Member Presence" },
-  { name: "South Korea", coordinates: [127.7669, 35.9078], count: "Member Presence" },
-  { name: "China", coordinates: [104.1954, 35.8617], count: "Member Presence" },
-  { name: "Malaysia", coordinates: [101.9758, 4.2105], count: "Member Presence" },
-  { name: "Singapore", coordinates: [103.8198, 1.3521], count: "Member Presence" },
-  { name: "Egypt", coordinates: [30.8025, 26.8206], count: "Member Presence" },
-  { name: "Indonesia", coordinates: [113.9213, -0.7893], count: "Member Presence" },
-  { name: "United Kingdom", coordinates: [-3.436, 55.3781], count: "Member Presence" },
-  { name: "United States", coordinates: [-98.5795, 39.8283], count: "Member Presence" },
-  { name: "New York", coordinates: [-74.006, 40.7128], count: "Member Presence" },
-  { name: "United Arab Emirates", coordinates: [53.8478, 23.4241], count: "Member Presence" },
-  { name: "Qatar", coordinates: [51.1839, 25.3548], count: "Member Presence" },
-  { name: "Kuwait", coordinates: [47.4818, 29.3117], count: "Member Presence" },
-]
-
-const FLIGHT_ROUTES = [
-  { id: "f1", from: "Canada", to: "United Kingdom", duration: 18, offset: 0.03 },
-  { id: "f2", from: "United States", to: "France", duration: 16, offset: 0.14 },
-  { id: "f3", from: "Mexico", to: "Spain", duration: 20, offset: 0.26 },
-  { id: "f4", from: "Brazil", to: "South Africa", duration: 22, offset: 0.41 },
-  { id: "f5", from: "Italy", to: "UAE", duration: 13, offset: 0.54 },
-  { id: "f6", from: "Germany", to: "India", duration: 17, offset: 0.62 },
-  { id: "f7", from: "UAE", to: "Thailand", duration: 15, offset: 0.71 },
-  { id: "f8", from: "India", to: "Japan", duration: 19, offset: 0.82 },
-  { id: "f9", from: "Thailand", to: "Australia", duration: 21, offset: 0.91 },
-  { id: "f10", from: "China", to: "United States", duration: 24, offset: 0.18 },
-  { id: "f11", from: "Japan", to: "Canada", duration: 23, offset: 0.37 },
-  { id: "f12", from: "South Africa", to: "Italy", duration: 20, offset: 0.49 },
-  { id: "f13", from: "United Kingdom", to: "Germany", duration: 11, offset: 0.57 },
-  { id: "f14", from: "France", to: "UAE", duration: 14, offset: 0.68 },
-  { id: "f15", from: "Australia", to: "Japan", duration: 20, offset: 0.76 },
-  { id: "f16", from: "Brazil", to: "United States", duration: 19, offset: 0.85 },
-]
-
-function normalizeLongitude(value: number) {
-  let lon = value
-  while (lon > 180) lon -= 360
-  while (lon < -180) lon += 360
-  return lon
-}
-
-function shortestLongitudeDelta(fromLon: number, toLon: number) {
-  let diff = toLon - fromLon
-  while (diff > 180) diff -= 360
-  while (diff < -180) diff += 360
-  return diff
-}
-
-function interpolateCoordinates(from: number[], to: number[], t: number) {
-  const lon = normalizeLongitude(from[0] + shortestLongitudeDelta(from[0], to[0]) * t)
-  const lat = from[1] + (to[1] - from[1]) * t
-  return [lon, lat]
-}
-
-function getPlaneBearing(current: number[], next: number[]) {
-  const dx = shortestLongitudeDelta(current[0], next[0])
-  const dy = next[1] - current[1]
-  return (Math.atan2(dx, -dy) * 180) / Math.PI
-}
-
-function AnimatedCount({
-  value,
-  suffix = "",
-  start = false,
-  duration = 4200,
-}: {
-  value: number
-  suffix?: string
-  start?: boolean
-  duration?: number
-}) {
-  const [count, setCount] = useState(0)
-
-  useEffect(() => {
-    if (!start) return
-
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
-    if (prefersReduced) {
-      setCount(value)
-      return
-    }
-
-    let frame = 0
-    const animationStart = performance.now()
-
-    const tick = (now: number) => {
-      const progress = Math.min((now - animationStart) / duration, 1)
-      const eased = 1 - Math.pow(1 - progress, 3)
-
-      setCount(Math.round(value * eased))
-
-      if (progress < 1) {
-        frame = requestAnimationFrame(tick)
-      }
-    }
-
-    frame = requestAnimationFrame(tick)
-
-    return () => cancelAnimationFrame(frame)
-  }, [value, duration, start])
-
-  return (
-    <>
-      {count}
-      {suffix}
-    </>
-  )
-}
-
-function AnimatedStatCard({
-  value,
-  suffix,
-  label,
-  index,
-}: {
-  value: number
-  suffix: string
-  label: string
-  index: number
-}) {
-  const cardRef = useRef<HTMLElement | null>(null)
-  const [isVisible, setIsVisible] = useState(false)
-
-  useEffect(() => {
-    const element = cardRef.current
-    if (!element) return
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true)
-          observer.disconnect()
-        }
-      },
-      {
-        threshold: 0.45,
-        rootMargin: "0px 0px -8% 0px",
-      }
-    )
-
-    observer.observe(element)
-
-    return () => observer.disconnect()
-  }, [])
-
-  return (
-    <article
-      ref={cardRef}
-      className={`gi-stat-card ${isVisible ? "is-visible" : ""}`}
-      style={{
-        "--statDelay": `${index * 180}ms`,
-        animationDelay: `${index * 180}ms, ${index * 180 + 1100}ms`,
-      }}
-    >
-      <strong>
-        <AnimatedCount
-          value={value}
-          suffix={suffix}
-          start={isVisible}
-          duration={4200}
-        />
-      </strong>
-      <span>{label}</span>
-    </article>
-  )
-}
-
 function Benefits3DSpinCarousel() {
   const { language } = useLanguage()
   const copy = HOME_COPY[language] || HOME_COPY.en
@@ -580,7 +356,7 @@ function Benefits3DSpinCarousel() {
   }
 
   return (
-    <section id="recognition" className="gi-section gi-benefits-spin-section">
+    <section className="gi-section gi-benefits-spin-section">
       <span className="gi-eyebrow gi-center">{copy.benefitsEyebrow}</span>
       <h2 className="gi-section-title">{copy.benefitsTitle}</h2>
 
@@ -613,7 +389,7 @@ function Benefits3DSpinCarousel() {
               >
                 <div className="gi-benefit-card-shine" />
                 <div className="gi-benefit-img">
-                  <img src={image} alt={title} />
+                  <img src={image} alt={title} loading="lazy" />
                 </div>
                 <h3>{title}</h3>
                 <p>{desc}</p>
@@ -812,7 +588,7 @@ function LatestFeaturePopup({
 
       <div className="gi-feature-popup-mark">
         {latestPost.banner ? (
-          <img src={latestPost.banner} alt={featureTitle} />
+          <img src={latestPost.banner} alt={featureTitle} loading="lazy" />
         ) : (
           <span>✦</span>
         )}
@@ -871,7 +647,7 @@ function LatestEditorialMagazineFeature({ post }: { post: any }) {
         <div className="gi-editorial-card-shine" aria-hidden="true" />
 
         <div className="gi-editorial-magazine-image">
-          <img src={editorialImage} alt={editorialTitle} />
+          <img src={editorialImage} alt={editorialTitle} loading="lazy" />
           <div className="gi-editorial-image-overlay" />
           <span>{editorialCategory}</span>
         </div>
@@ -1053,6 +829,7 @@ function CertificateVerifier() {
           </label>
           <input
             id="certificate-sn"
+            placeholder={copy.serialNumber}
             type="text"
             value={serialNumber}
             onChange={(event) => setSerialNumber(event.target.value)}
@@ -1161,92 +938,71 @@ export default function Page() {
   const copy = HOME_COPY[language] || HOME_COPY.en
   const features = FEATURES_BY_LANGUAGE[language] || FEATURES_BY_LANGUAGE.en
   const networkStats = NETWORK_STATS_BY_LANGUAGE[language] || NETWORK_STATS_BY_LANGUAGE.en
-  const latestPost = getLatestPost()
+  const latestPost = getLatestPost(language)
   const latestEditorialMagazinePost = getLatestEditorialMagazinePost(language)
   const [showFeatureNotice, setShowFeatureNotice] = useState(false)
+  const [recognitionOpen, setRecognitionOpen] = useState(false)
+  const [voicesOpen, setVoicesOpen] = useState(false)
+  const ru = language === "ru"
 
   useEffect(() => {
-    if (!latestPost) return
-
-    const timer = window.setTimeout(() => {
-      setShowFeatureNotice(true)
-    }, 700)
-
-    return () => window.clearTimeout(timer)
-  }, [latestPost])
+    const sync = () => { if (window.location.hash === "#recognition") setRecognitionOpen(true) }
+    sync()
+    window.addEventListener("hashchange", sync)
+    return () => window.removeEventListener("hashchange", sync)
+  }, [])
 
   return (
-    <main className="gi-page">
-      <LatestFeaturePopup
-        visible={showFeatureNotice}
-        latestPost={latestPost}
-        onClose={() => setShowFeatureNotice(false)}
-      />
+    <main className="gi-page gi-modern-home">
+      <LatestFeaturePopup visible={showFeatureNotice} latestPost={latestPost} onClose={() => setShowFeatureNotice(false)} />
       <section className="gi-hero">
         <div className="gi-hero-copy">
           <span className="gi-eyebrow">{copy.heroEyebrow}</span>
-          <h1>
-            {copy.heroTitlePrefix} <span>{copy.heroTitleHighlight}</span> {copy.heroTitleSuffix}
-          </h1>
-          <div className="gi-divider" />
-          <p>
-            {copy.heroDescription}
-          </p>
-
+          <h1>{ru ? <>Гастрономия <span>без границ.</span></> : <>Gastronomy <span>without borders.</span></>}</h1>
+          <p>{ru ? "Международное сообщество шеф-поваров и лидеров гастрономии." : "The international community of chefs and culinary leaders."}</p>
           <div className="gi-hero-actions">
-            <a href="#global-network">{copy.discoverMore}</a>
-            <a href="#recognition">{copy.viewRecognition}</a>
+            <Link href="/chefs">{ru ? "Наши шеф-повара" : "Meet our chefs"} <HiArrowUpRight aria-hidden="true" /></Link>
+            <a href="#certificate-verifier"><HiOutlineShieldCheck aria-hidden="true" /> {ru ? "Проверить сертификат" : "Verify certificate"}</a>
           </div>
+          {latestPost && <button className="gi-news-trigger" type="button" aria-expanded={showFeatureNotice} onClick={() => setShowFeatureNotice(open => !open)}><HiOutlineNewspaper aria-hidden="true" />{ru ? "Последняя история" : "Latest from the journal"}<HiArrowUpRight aria-hidden="true" /></button>}
         </div>
-
-        <div className="gi-map-stage">
-          <GlobalNetworkMap large />
-        </div>
+        <div className="gi-map-stage"><HolographicEarth /></div>
       </section>
 
-      <section className="gi-feature-row">
-        {features.map(([title, desc]) => (
-          <article className="gi-feature-card" key={title}>
-            <div className="gi-feature-icon">
-              <img src={REAL_CHEF_HAT_SRC} alt="" aria-hidden="true" />
-            </div>
-            <h3>{title}</h3>
-            <p>{desc}</p>
-          </article>
-        ))}
+      <section id="global-network" className="gi-network-panel">
+        <div className="gi-network-info">
+          <h2>{ru ? "Глобальная сеть" : "Our global network"}</h2>
+          <details className="gi-inline-details"><summary>{ru ? "О сети" : "About the network"}</summary><p>{copy.networkDescription}</p></details>
+          <div className="gi-stat-grid">
+            {networkStats.map(stat => <article className="gi-modern-stat" key={stat.label}><strong>{stat.value}{stat.suffix}</strong><span>{stat.label}</span></article>)}
+          </div>
+        </div>
       </section>
 
       <CertificateVerifier />
 
       <LatestEditorialMagazineFeature post={latestEditorialMagazinePost} />
 
-      <section id="global-network" className="gi-network-panel">
-        <div className="gi-network-info">
-          <span className="gi-eyebrow">{copy.worldwideMembers}</span>
-          <h2>{copy.networkTitle}</h2>
-          <p>
-            {copy.networkDescription}
-          </p>
-
-          <div className="gi-stat-grid">
-            {networkStats.map((stat, index) => (
-              <AnimatedStatCard
-                key={stat.label}
-                value={stat.value}
-                suffix={stat.suffix}
-                label={stat.label}
-                index={index}
-              />
-            ))}
+      <section className="gi-home-accordions" aria-label={ru ? "Подробнее" : "Explore more"}>
+        <details className="gi-home-accordion">
+          <summary>{ru ? "Наши ценности" : "Our values"}<HiOutlineChevronDown aria-hidden="true" /></summary>
+          <div className="gi-feature-row">
+            {features.map(([title, desc]) => <article className="gi-feature-card" key={title}><div className="gi-feature-icon"><img src={REAL_CHEF_HAT_SRC} alt="" loading="lazy" /></div><h3>{title}</h3><p>{desc}</p></article>)}
           </div>
-        </div>
+        </details>
+        <details id="recognition" className="gi-home-accordion" open={recognitionOpen} onToggle={event => setRecognitionOpen(event.currentTarget.open)}>
+          <summary>{copy.benefitsEyebrow}<HiOutlineChevronDown aria-hidden="true" /></summary>
+          {recognitionOpen && <Benefits3DSpinCarousel />}
+        </details>
+        <details className="gi-home-accordion" open={voicesOpen} onToggle={event => setVoicesOpen(event.currentTarget.open)}>
+          <summary>{copy.testimonialsEyebrow}<HiOutlineChevronDown aria-hidden="true" /></summary>
+          {voicesOpen && <Testimonials3DCarousel />}
+        </details>
+        <details className="gi-home-accordion">
+          <summary>{ru ? "Последние истории" : "Latest journal stories"}<HiOutlineChevronDown aria-hidden="true" /></summary>
+          <LatestStory />
+        </details>
       </section>
-
-      <Benefits3DSpinCarousel />
-
-      <Testimonials3DCarousel />
-
-      <LatestStory />
 
       <style jsx global>{`
         .gi-page {
@@ -1931,79 +1687,6 @@ export default function Page() {
           max-width: 100%;
         }
 
-        .gi-stat-card {
-          position: relative;
-          overflow: hidden;
-          opacity: 0;
-          transform: translateY(18px);
-          border: 1px solid rgba(217, 163, 49, 0.28);
-          border-radius: 16px;
-          padding: 18px 18px;
-          background:
-            linear-gradient(135deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02)),
-            radial-gradient(circle at 20% 20%, rgba(217, 163, 49, 0.08), transparent 55%);
-          box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.06),
-            0 12px 30px rgba(0, 0, 0, 0.18);
-          transition:
-            transform 0.25s ease,
-            border-color 0.25s ease,
-            box-shadow 0.25s ease;
-        }
-
-        .gi-stat-card.is-visible {
-          animation:
-            giStatAppear 0.9s ease both,
-            giStatFloat 7.2s ease-in-out infinite;
-        }
-
-        .gi-stat-card::before {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: -140%;
-          width: 100%;
-          height: 100%;
-          background: linear-gradient(
-            90deg,
-            transparent,
-            rgba(255, 221, 136, 0.12),
-            transparent
-          );
-        }
-
-        .gi-stat-card.is-visible::before {
-          animation: giStatShine 5.8s linear infinite;
-          animation-delay: var(--statDelay);
-        }
-
-        .gi-stat-card:hover {
-          transform: translateY(-4px);
-          border-color: rgba(244, 217, 138, 0.5);
-          box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.08),
-            0 18px 36px rgba(0, 0, 0, 0.24);
-        }
-
-        .gi-stat-card strong {
-          display: block;
-          color: #e7b23c;
-          font-size: 34px;
-          line-height: 1;
-          text-shadow: 0 0 16px rgba(231, 178, 60, 0.14);
-        }
-
-        .gi-stat-card.is-visible strong {
-          animation: giNumberGlow 4.2s ease-in-out infinite;
-        }
-
-        .gi-stat-card span {
-          display: block;
-          margin-top: 7px;
-          color: rgba(247, 240, 223, 0.72);
-          font-size: 12px;
-        }
-
         .gi-section {
           padding: 30px 0 54px;
         }
@@ -2391,334 +2074,6 @@ export default function Page() {
           background: #d9a331;
         }
 
-        .gi-map {
-          position: relative;
-          min-height: 430px;
-          border-radius: 24px;
-          overflow: hidden;
-          border: 1px solid rgba(217, 163, 49, 0.26);
-          background:
-            radial-gradient(circle at 50% 45%, rgba(217, 163, 49, 0.13), transparent 15%),
-            radial-gradient(circle at 50% 50%, rgba(255, 230, 160, 0.065), transparent 42%),
-            linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
-          box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.08),
-            inset 0 -80px 120px rgba(0, 0, 0, 0.48),
-            0 28px 90px rgba(0, 0, 0, 0.38);
-        }
-
-        .gi-map.large {
-          min-height: 760px;
-          border: none;
-          background: transparent;
-          box-shadow: none;
-          overflow: visible;
-        }
-
-        .gi-map-caption {
-          position: absolute;
-          top: 16px;
-          left: 18px;
-          z-index: 9;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          color: #d9a331;
-          font-size: 12px;
-          font-weight: 900;
-          letter-spacing: 0.1em;
-          text-transform: uppercase;
-        }
-
-        .gi-live-dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 999px;
-          background: #f5b83f;
-          box-shadow: 0 0 20px rgba(245, 184, 63, 0.9);
-          animation: giBlink 1.5s ease-in-out infinite;
-        }
-
-        .gi-map-glow {
-          position: absolute;
-          inset: 0;
-          z-index: 1;
-          background:
-            radial-gradient(circle at 50% 47%, rgba(245, 184, 63, 0.13), transparent 19%),
-            radial-gradient(circle at 28% 42%, rgba(245, 184, 63, 0.075), transparent 12%),
-            radial-gradient(circle at 75% 56%, rgba(245, 184, 63, 0.065), transparent 13%);
-          pointer-events: none;
-        }
-
-        .gi-earth-stage {
-          position: absolute;
-          inset: 0;
-          z-index: 2;
-          display: grid;
-          place-items: center;
-          overflow: visible;
-        }
-
-        .gi-map.large .gi-earth-stage {
-          inset: -70px -180px -50px -100px;
-        }
-
-        .gi-earth-shell {
-          position: relative;
-          width: min(86%, 680px);
-          aspect-ratio: 1;
-          border-radius: 999px;
-          display: grid;
-          place-items: center;
-          filter:
-            drop-shadow(0 34px 90px rgba(0, 0, 0, 0.58))
-            drop-shadow(0 0 42px rgba(217, 163, 49, 0.12));
-        }
-
-        .gi-map.large .gi-earth-shell {
-          width: min(92%, 860px);
-        }
-
-        .gi-earth-aura {
-          position: absolute;
-          inset: 5%;
-          border-radius: 999px;
-          background:
-            radial-gradient(circle at 42% 35%, rgba(245, 184, 63, 0.22), transparent 12%),
-            radial-gradient(circle at 58% 56%, rgba(217, 163, 49, 0.15), transparent 18%),
-            radial-gradient(circle, rgba(245, 184, 63, 0.15), transparent 62%);
-          filter: blur(16px);
-          animation: giAuraPulse 4.8s ease-in-out infinite;
-          pointer-events: none;
-        }
-
-        .gi-earth-light {
-          position: absolute;
-          inset: -4%;
-          border-radius: 999px;
-          background:
-            radial-gradient(circle at 31% 25%, rgba(255, 248, 221, 0.14), transparent 13%),
-            radial-gradient(circle at 44% 38%, rgba(217, 163, 49, 0.05), transparent 28%);
-          mix-blend-mode: screen;
-          z-index: 7;
-          pointer-events: none;
-        }
-
-        .gi-earth-shadow {
-          position: absolute;
-          inset: 0;
-          border-radius: 999px;
-          background:
-            radial-gradient(circle at 32% 28%, transparent 0 42%, rgba(0, 0, 0, 0.08) 58%, rgba(0, 0, 0, 0.48) 100%),
-            linear-gradient(125deg, rgba(255, 255, 255, 0.055), transparent 39%, rgba(0, 0, 0, 0.31) 100%);
-          box-shadow:
-            inset -48px -32px 88px rgba(0, 0, 0, 0.42),
-            inset 22px 14px 44px rgba(255, 245, 204, 0.07),
-            0 0 48px rgba(217, 163, 49, 0.15);
-          pointer-events: none;
-          z-index: 6;
-          opacity: 0.68;
-        }
-
-        .gi-earth-rim {
-          position: absolute;
-          inset: 0;
-          border-radius: 999px;
-          border: 1px solid rgba(255, 230, 160, 0.26);
-          box-shadow:
-            0 0 44px rgba(217, 163, 49, 0.15),
-            inset 0 0 28px rgba(255, 230, 160, 0.07),
-            inset 0 0 1px rgba(255, 255, 255, 0.28);
-          pointer-events: none;
-          z-index: 8;
-        }
-
-        .gi-map-svg {
-          position: relative;
-          z-index: 4;
-          width: 100%;
-          height: 100%;
-          display: block;
-          border-radius: 999px;
-        }
-
-        .gi-sphere {
-          stroke: rgba(255, 230, 160, 0.24);
-          stroke-width: 0.75;
-        }
-
-        .gi-graticule {
-          fill: none;
-          stroke: rgba(255, 238, 190, 0.2);
-          stroke-width: 0.45;
-        }
-
-        .gi-country {
-          fill: rgba(218, 181, 88, 0.88);
-          stroke: rgba(255, 246, 215, 0.62);
-          stroke-width: 0.52;
-          outline: none;
-          vector-effect: non-scaling-stroke;
-          filter: drop-shadow(0 0 2px rgba(245, 184, 63, 0.18));
-          transition: fill 0.22s ease, stroke 0.22s ease;
-        }
-
-        .gi-country:hover {
-          fill: rgba(255, 215, 118, 0.98);
-          stroke: rgba(255, 255, 255, 0.78);
-        }
-
-        .gi-route-glow {
-          stroke: rgba(217, 163, 49, 0.14);
-          stroke-width: 4.2;
-          fill: none;
-          filter: blur(2.8px);
-          pointer-events: none;
-        }
-
-        .gi-route-line {
-          stroke: rgba(255, 226, 158, 0.62);
-          stroke-width: 0.78;
-          stroke-dasharray: 2.2 4.4;
-          fill: none;
-          animation: giDash 5.4s linear infinite;
-          pointer-events: none;
-        }
-
-        .gi-city-ring {
-          fill: rgba(217, 163, 49, 0.08);
-          stroke: rgba(255, 237, 181, 0.64);
-          stroke-width: 0.75;
-        }
-
-        .gi-city-dot {
-          fill: rgba(255, 248, 226, 0.98);
-          filter: drop-shadow(0 0 6px rgba(245, 184, 63, 0.95));
-        }
-
-        .gi-member-pulse-marker {
-          pointer-events: auto;
-          cursor: pointer;
-        }
-
-        .gi-member-pulse-ring {
-          fill: rgba(217, 163, 49, 0.11);
-          stroke: rgba(255, 228, 156, 0.86);
-          stroke-width: 1.2;
-          filter:
-            drop-shadow(0 0 18px rgba(245, 184, 63, 1))
-            drop-shadow(0 0 48px rgba(217, 163, 49, 0.78));
-          animation: giMemberPulse 3.2s ease-out infinite;
-          animation-delay: var(--memberPulseDelay);
-        }
-
-        .gi-member-pulse-ring-two {
-          animation-delay: calc(var(--memberPulseDelay) + 0.95s);
-          opacity: 0.74;
-        }
-
-        .gi-member-pulse-ring-three {
-          animation-delay: calc(var(--memberPulseDelay) + 1.9s);
-          opacity: 0.56;
-        }
-
-        .gi-member-pulse-core {
-          fill: #f5b83f;
-          stroke: rgba(255, 248, 226, 0.95);
-          stroke-width: 1.2;
-          filter:
-            drop-shadow(0 0 24px rgba(245, 184, 63, 1))
-            drop-shadow(0 0 62px rgba(217, 163, 49, 0.92))
-            drop-shadow(0 0 96px rgba(217, 163, 49, 0.42));
-          animation: giMemberCoreGlow 1.75s ease-in-out infinite;
-          animation-delay: var(--memberPulseDelay);
-        }
-
-        .gi-member-pulse-spark {
-          fill: rgba(255, 255, 255, 0.95);
-          opacity: 0.92;
-          filter: drop-shadow(0 0 5px rgba(255, 246, 215, 0.9));
-          transform: translate(-0.8px, -0.8px);
-        }
-
-        .gi-member-pulse-label {
-          fill: rgba(255, 248, 226, 0.98);
-          font-size: 5.3px;
-          font-weight: 900;
-          letter-spacing: 0.02em;
-          text-anchor: middle;
-          paint-order: stroke;
-          stroke: rgba(0, 0, 0, 0.88);
-          stroke-width: 2.4px;
-          opacity: 0;
-          transform: translateY(2px);
-          transition:
-            opacity 0.22s ease,
-            transform 0.22s ease;
-          pointer-events: none;
-        }
-
-        .gi-map.large .gi-member-pulse-label {
-          font-size: 6.2px;
-        }
-
-        .gi-member-pulse-marker:hover .gi-member-pulse-label {
-          opacity: 1;
-          transform: translateY(0);
-        }
-
-        .gi-marker-ring {
-          fill: rgba(217, 163, 49, 0.1);
-          stroke: rgba(255, 237, 181, 0.82);
-          stroke-width: 0.85;
-          animation: giPulseRing 2.25s ease-in-out infinite;
-        }
-
-        .gi-marker-dot {
-          fill: #f5b83f;
-          filter: drop-shadow(0 0 8px rgba(245, 184, 63, 1));
-        }
-
-        .gi-marker-label {
-          fill: rgba(255, 248, 226, 0.96);
-          font-size: 6px;
-          font-weight: 800;
-          paint-order: stroke;
-          stroke: rgba(0, 0, 0, 0.92);
-          stroke-width: 2.5px;
-          pointer-events: none;
-          text-anchor: middle;
-          letter-spacing: 0.03em;
-        }
-
-        .gi-map.large .gi-marker-label {
-          font-size: 7px;
-        }
-
-        .gi-plane-group {
-          pointer-events: none;
-        }
-
-        .gi-plane-aura {
-          fill: rgba(245, 184, 63, 0.2);
-          opacity: 0.92;
-        }
-
-        .gi-plane-trail {
-          fill: none;
-          stroke: rgba(245, 184, 63, 0.5);
-          stroke-width: 1.1;
-          stroke-linecap: round;
-          opacity: 0.88;
-        }
-
-        .gi-real-plane {
-          pointer-events: none;
-          image-rendering: auto;
-          transform-box: fill-box;
-          transform-origin: center;
-        }
-
         @keyframes giDash {
           to {
             stroke-dashoffset: -90;
@@ -2733,84 +2088,6 @@ export default function Page() {
           50% {
             r: 5.2;
             opacity: 1;
-          }
-        }
-
-        @keyframes giMemberPulse {
-          0% {
-            r: 16.5;
-            opacity: 0.96;
-            stroke-width: 2.2;
-          }
-          72% {
-            r: 90;
-            opacity: 0;
-            stroke-width: 0.72;
-          }
-          100% {
-            r: 90;
-            opacity: 0;
-            stroke-width: 0.72;
-          }
-        }
-
-        @keyframes giMemberCoreGlow {
-          0%, 100% {
-            opacity: 0.88;
-            transform: scale(0.92);
-          }
-          50% {
-            opacity: 1;
-            transform: scale(1.18);
-          }
-        }
-
-        @keyframes giBlink {
-          0%, 100% {
-            opacity: 0.45;
-          }
-          50% {
-            opacity: 1;
-          }
-        }
-
-        @keyframes giAuraPulse {
-          0%, 100% {
-            transform: scale(0.985);
-            opacity: 0.72;
-          }
-          50% {
-            transform: scale(1.035);
-            opacity: 1;
-          }
-        }
-
-        @keyframes giStatAppear {
-          from {
-            opacity: 0;
-            transform: translateY(18px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        @keyframes giStatFloat {
-          0%, 100% {
-            transform: translateY(0);
-          }
-          50% {
-            transform: translateY(-4px);
-          }
-        }
-
-        @keyframes giStatShine {
-          0% {
-            left: -140%;
-          }
-          100% {
-            left: 160%;
           }
         }
 
@@ -3261,14 +2538,6 @@ export default function Page() {
           .gi-hero {
             grid-template-columns: minmax(320px, 0.5fr) minmax(620px, 1.5fr);
           }
-
-          .gi-map.large {
-            min-height: 620px;
-          }
-
-          .gi-map.large .gi-earth-stage {
-            inset: -50px -110px -35px -70px;
-          }
         }
 
         @media (max-width: 1180px) {
@@ -3324,20 +2593,6 @@ export default function Page() {
 
           .gi-map-stage {
             min-height: 430px;
-          }
-
-          .gi-map.large,
-          .gi-map {
-            min-height: 420px;
-          }
-
-          .gi-map.large .gi-earth-stage,
-          .gi-earth-stage {
-            inset: -35px -70px -25px -55px;
-          }
-
-          .gi-earth-shell {
-            width: min(92%, 420px);
           }
 
           .gi-benefit-img {
@@ -3443,14 +2698,6 @@ export default function Page() {
           .gi-feature-popup-content p {
             font-size: 12px;
           }
-
-          .gi-member-pulse-label {
-            display: none;
-          }
-
-          .gi-marker-label {
-            font-size: 5px;
-          }
         }
 
 
@@ -3481,13 +2728,6 @@ export default function Page() {
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .gi-live-dot,
-          .gi-marker-ring,
-          .gi-earth-aura,
-          .gi-route-line,
-          .gi-stat-card,
-          .gi-stat-card::before,
-          .gi-stat-card strong,
           .gi-carousel-card.is-active .gi-card-shine,
           .gi-benefits-spin-section::before,
           .gi-benefit-spin-card.is-active .gi-benefit-card-shine,
@@ -3496,8 +2736,6 @@ export default function Page() {
           .gi-feature-popup-mark span,
           .gi-editorial-orbit,
           .gi-editorial-magazine-card:hover .gi-editorial-card-shine,
-          .gi-member-pulse-ring,
-          .gi-member-pulse-core,
           .gi-verifier-panel::before,
           .gi-scanner-ring,
           .gi-scanner-line {
@@ -3523,210 +2761,3 @@ export default function Page() {
   )
 }
 
-function GlobalNetworkMap({ large = false }) {
-  const { language } = useLanguage()
-  const mapCopy = MAP_COPY[language] || MAP_COPY.en
-  const [scene, setScene] = useState({
-    rotation: -24,
-    time: 0,
-  })
-
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
-    if (prefersReduced) return
-
-    let raf = 0
-    let last = performance.now()
-    const start = performance.now()
-
-    const animate = (now: number) => {
-      const delta = now - last
-
-      if (delta >= 33) {
-        const elapsed = (now - start) / 1000
-        setScene({
-          time: elapsed,
-          rotation: ((elapsed * 5.4) % 360) - 24,
-        })
-        last = now
-      }
-
-      raf = window.requestAnimationFrame(animate)
-    }
-
-    raf = window.requestAnimationFrame(animate)
-
-    return () => window.cancelAnimationFrame(raf)
-  }, [])
-
-  const cityMap = useMemo(() => {
-    const map: Record<string, number[]> = {}
-    for (const city of CITIES) {
-      map[city.name] = city.coordinates
-    }
-    map[HUB.name] = HUB.coordinates
-    return map
-  }, [])
-
-  const activeFlights = useMemo(() => {
-    return FLIGHT_ROUTES.map((route) => {
-      const from = cityMap[route.from]
-      const to = cityMap[route.to]
-      if (!from || !to) return null
-
-      const progress = ((scene.time / route.duration) + route.offset) % 1
-      const nextProgress = (((scene.time + 0.15) / route.duration) + route.offset) % 1
-
-      const current = interpolateCoordinates(from, to, progress)
-      const next = interpolateCoordinates(from, to, nextProgress)
-      const bearing = getPlaneBearing(current, next)
-
-      return {
-        ...route,
-        from,
-        to,
-        current,
-        bearing,
-      }
-    }).filter(Boolean)
-  }, [scene.time, cityMap])
-
-  const scale = large ? 310 : 205
-  const markerRadius = large ? 1.8 : 1.4
-  const planeWidth = large ? 20 : 15
-  const planeHeight = large ? 32 : 24
-  const sphereGradientId = large ? "giEarthOceanLarge" : "giEarthOceanSmall"
-  const planeGlowId = large ? "giRealPlaneGlowLarge" : "giRealPlaneGlowSmall"
-
-  return (
-    <div className={`gi-map ${large ? "large" : ""}`}>
-      <div className="gi-map-caption">
-        <span className="gi-live-dot" />
-        {mapCopy.liveEarth}
-      </div>
-
-      <div className="gi-map-glow" />
-
-      <div className="gi-earth-stage">
-        <div className="gi-earth-shell">
-          <div className="gi-earth-aura" />
-
-          <ComposableMap
-            className="gi-map-svg"
-            projection="geoOrthographic"
-            projectionConfig={{
-              scale,
-              center: [0, 0],
-              rotate: [-scene.rotation, -18, 0],
-            }}
-          >
-            <defs>
-              <radialGradient id={sphereGradientId} cx="38%" cy="30%" r="72%">
-                <stop offset="0%" stopColor="#243246" />
-                <stop offset="42%" stopColor="#101926" />
-                <stop offset="74%" stopColor="#05080d" />
-                <stop offset="100%" stopColor="#010203" />
-              </radialGradient>
-
-              <filter id={planeGlowId} x="-120%" y="-120%" width="340%" height="340%">
-                <feDropShadow dx="0" dy="0" stdDeviation="1.6" floodColor="#f5b83f" floodOpacity="0.78" />
-                <feDropShadow dx="0" dy="0" stdDeviation="3.6" floodColor="#f5b83f" floodOpacity="0.32" />
-              </filter>
-            </defs>
-
-            <Sphere className="gi-sphere" fill={`url(#${sphereGradientId})`} />
-            <Graticule className="gi-graticule" />
-
-            <Geographies geography={GEO_URL}>
-              {({ geographies }) =>
-                geographies.map((geo) => (
-                  <Geography
-                    key={geo.rsmKey}
-                    geography={geo}
-                    className="gi-country"
-                  />
-                ))
-              }
-            </Geographies>
-
-            {FLIGHT_ROUTES.map((route) => {
-              const from = cityMap[route.from]
-              const to = cityMap[route.to]
-              if (!from || !to) return null
-
-              return (
-                <g key={`route-${route.id}`}>
-                  <Line from={from} to={to} className="gi-route-glow" />
-                  <Line from={from} to={to} className="gi-route-line" />
-                </g>
-              )
-            })}
-
-            <Marker coordinates={HUB.coordinates}>
-              <circle className="gi-marker-ring" r={markerRadius + 1.5} />
-              <circle className="gi-marker-dot" r={markerRadius + 0.75} />
-              <text y={-7} className="gi-marker-label">
-                {mapCopy.globalHub}
-              </text>
-            </Marker>
-
-            {CITIES.map((city) => (
-              <Marker key={city.name} coordinates={city.coordinates}>
-                <circle className="gi-city-ring" r={markerRadius + 0.3} />
-                <circle className="gi-city-dot" r={markerRadius * 0.52} />
-              </Marker>
-            ))}
-
-            {MEMBER_PULSE_LOCATIONS.map((location, index) => (
-              <Marker key={`member-pulse-${location.name}`} coordinates={location.coordinates}>
-                <g
-                  className="gi-member-pulse-marker"
-                  style={{
-                    "--memberPulseDelay": `${index * 0.16}s`,
-                  }}
-                >
-                  <title>{`${location.name} — ${mapCopy.memberPresenceTitle}`}</title>
-                  <circle className="gi-member-pulse-ring gi-member-pulse-ring-one" r={26.4} />
-                  <circle className="gi-member-pulse-ring gi-member-pulse-ring-two" r={26.4} />
-                  <circle className="gi-member-pulse-ring gi-member-pulse-ring-three" r={26.4} />
-                  <circle className="gi-member-pulse-core" r={large ? 14.4 : 11.1} />
-                  <circle className="gi-member-pulse-spark" r={large ? 3.75 : 2.85} />
-                  <text y={large ? -9 : -7} className="gi-member-pulse-label">
-                    {location.name}
-                  </text>
-                </g>
-              </Marker>
-            ))}
-
-            {activeFlights.map((flight) => (
-              <Marker key={`plane-${flight.id}`} coordinates={flight.current}>
-                <g className="gi-plane-group" transform={`rotate(${flight.bearing})`}>
-                  <ellipse className="gi-plane-aura" cx="0" cy="8" rx="3.5" ry="8" />
-                  <path className="gi-plane-trail" d="M0 8 L0 19" />
-                  <image
-                    className="gi-real-plane"
-                    href={REAL_AIRPLANE_SRC}
-                    x={planeWidth / -2}
-                    y={planeHeight / -2}
-                    width={planeWidth}
-                    height={planeHeight}
-                    preserveAspectRatio="xMidYMid meet"
-                    filter={`url(#${planeGlowId})`}
-                  />
-                </g>
-              </Marker>
-            ))}
-          </ComposableMap>
-
-          <div className="gi-earth-shadow" />
-          <div className="gi-earth-light" />
-          <div className="gi-earth-rim" />
-        </div>
-      </div>
-    </div>
-  )
-}
