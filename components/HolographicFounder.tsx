@@ -97,13 +97,8 @@ function drawGlobe(
   ctx.beginPath()
   ctx.arc(CX, CY, RADIUS, 0, TAU)
   ctx.clip()
-  const ocean = ctx.createRadialGradient(CX - 80, CY - 100, 20, CX, CY, RADIUS)
-  ocean.addColorStop(0, "rgba(5,25,59,.97)")
-  ocean.addColorStop(.65, "rgba(3,19,48,.97)")
-  ocean.addColorStop(.89, "rgba(4,40,80,.94)")
-  ocean.addColorStop(1, "rgba(6,87,144,.75)")
-  ctx.fillStyle = ocean
-  ctx.fillRect(CX - RADIUS, CY - RADIUS, RADIUS * 2, RADIUS * 2)
+  // No opaque ocean or disk: the holographic points and grid are projected
+  // directly onto the transparent canvas, so the actual site shows through.
 
   const yaw = (24 + time * 8) * radians
   const c = Math.cos(yaw), s = Math.sin(yaw)
@@ -303,7 +298,12 @@ export default function HolographicFounder() {
     protectedArea.rect(0, 0, SIZE, SIZE)
     protectedArea.addPath(silhouette)
     let elapsed = 0, last = 0, frame = 0, scale = 1
-    let stopped = false, visible = true, loaded = image.complete && image.naturalWidth > 0
+    // Keep the transparent static image visible until the live alpha mask
+    // and original artwork are both loaded. Never show an unmasked image.
+    const liveMask = new Image()
+    let sourceLoaded = image.complete && image.naturalWidth > 0
+    let maskLoaded = false, loaded = false
+    let stopped = false, visible = true
     let disposed = false
     let observer: IntersectionObserver | undefined
     let resizeObserver: ResizeObserver | undefined
@@ -348,11 +348,20 @@ export default function HolographicFounder() {
       scale = resolution / SIZE
       render()
     }
-    function onLoad() {
+    function activate() {
+      if (disposed || loaded || !sourceLoaded || !maskLoaded) return
       loaded = true
       resize()
       setReady(true)
       sync()
+    }
+    function onLoad() {
+      sourceLoaded = true
+      activate()
+    }
+    function onMaskLoad() {
+      maskLoaded = true
+      activate()
     }
     const onMotion = () => { setReduced(media.matches); sync() }
     const onVisibility = () => sync()
@@ -371,9 +380,12 @@ export default function HolographicFounder() {
     else media.addListener(onMotion)
     document.addEventListener("visibilitychange", onVisibility)
     image.addEventListener("load", onLoad)
+    liveMask.addEventListener("load", onMaskLoad)
+    liveMask.src = "/images/founder-hologram-live-mask.webp"
+    if (liveMask.complete && liveMask.naturalWidth > 0) onMaskLoad()
     controlsRef.current = value => { stopped = value; sync() }
     resize()
-    if (loaded) onLoad()
+    if (sourceLoaded) activate()
     return () => {
       disposed = true
       if (frame) cancelAnimationFrame(frame)
@@ -384,6 +396,7 @@ export default function HolographicFounder() {
       else media.removeListener(onMotion)
       document.removeEventListener("visibilitychange", onVisibility)
       image.removeEventListener("load", onLoad)
+      liveMask.removeEventListener("load", onMaskLoad)
       controlsRef.current = null
     }
   }, [])
@@ -425,12 +438,21 @@ export default function HolographicFounder() {
         .founder-art, .founder-effects {
           position: absolute; inset: 0; display: block; width: 100%; height: 100%;
           object-fit: contain; pointer-events: none;
-          -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 1.5%, #000 97%, transparent);
-          -webkit-mask-composite: source-in;
-          mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 1.5%, #000 97%, transparent);
-          mask-composite: intersect;
         }
-        .founder-art { mix-blend-mode: normal; }
+        .founder-art {
+          /* Real lossless alpha matte; the source artwork is not altered. */
+          -webkit-mask-image: url("/images/founder-hologram-mask.webp");
+          mask-image: url("/images/founder-hologram-mask.webp");
+          -webkit-mask-size: 100% 100%;
+          mask-size: 100% 100%;
+          -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+          mask-mode: alpha;
+        }
+        .founder-hologram[data-ready=true] .founder-art {
+          -webkit-mask-image: url("/images/founder-hologram-live-mask.webp");
+          mask-image: url("/images/founder-hologram-live-mask.webp");
+        }
         .founder-effects { opacity: 0; }
         .founder-hologram[data-ready=true] .founder-effects { opacity: 1; }
         .founder-motion-control {
