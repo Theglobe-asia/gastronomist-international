@@ -5,20 +5,12 @@
 import { useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import Card from "@/components/ui/Card"
+import HolographicFounder from "@/components/HolographicFounder"
 import {
   getLocalizedAboutLeadershipMembers,
   type AboutLeaderMember,
 } from "@/components/data/gastronomist-members"
 import { useLanguage } from "@/components/LanguageProvider"
-
-const heroGalleryImages = [
-  "/images/recognition.png",
-  "/images/collab.png",
-  "/images/medal.png",
-  "/images/yulia.png",
-  "/images/president.png?v=2",
-  "/images/chefhamid.png?v=2",
-]
 
 const aboutCopy = {
   en: {
@@ -29,10 +21,6 @@ const aboutCopy = {
       "Gastronomist International is a global culinary community created to connect, recognize, and elevate chefs, educators, hospitality professionals, innovators, and culinary leaders around the world.",
     exploreChefs: "Explore Our Chefs",
     readPress: "Read Press Releases",
-
-    visualCardTitle: "Global Culinary Community",
-    visualCardDescription:
-      "Modern gastronomy, professional recognition, and worldwide connection.",
 
     missionEyebrow: "Our Mission",
     missionTitle:
@@ -75,10 +63,6 @@ const aboutCopy = {
       "Gastronomist International — это глобальное кулинарное сообщество, созданное для объединения, признания и развития шеф-поваров, преподавателей, специалистов индустрии гостеприимства, новаторов и кулинарных лидеров по всему миру.",
     exploreChefs: "Наши шеф-повара",
     readPress: "Читать пресс-релизы",
-
-    visualCardTitle: "Глобальное кулинарное сообщество",
-    visualCardDescription:
-      "Современная гастрономия, профессиональное признание и международные связи.",
 
     missionEyebrow: "Наша миссия",
     missionTitle:
@@ -138,23 +122,8 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="about-hero-visual">
-          <div className="about-visual-stage" aria-hidden="true">
-            {heroGalleryImages.map((image, index) => (
-              <div
-                key={`${image}-${index}`}
-                className={`about-visual-stage-card about-visual-stage-card-${index + 1}`}
-              >
-                <img src={image} alt="" />
-              </div>
-            ))}
-          </div>
-
-          <div className="about-visual-overlay" />
-          <div className="about-visual-card">
-            <strong>{copy.visualCardTitle}</strong>
-            <span>{copy.visualCardDescription}</span>
-          </div>
+        <div className="about-founder-visual">
+          <HolographicFounder />
         </div>
       </section>
 
@@ -360,139 +329,15 @@ export default function AboutPage() {
           transform: translateY(-2px);
         }
 
-        .about-hero-visual {
+        .about-founder-visual {
           position: relative;
-          min-height: 520px;
+          width: min(100%, 550px);
+          aspect-ratio: 1;
+          min-width: 0;
+          margin-inline: auto;
+          background: transparent;
+          border: 0;
           overflow: hidden;
-          border: 1px solid rgba(217, 163, 49, 0.26);
-          border-radius: 28px;
-          background:
-            radial-gradient(520px 240px at 70% 20%, rgba(217, 163, 49, 0.13), transparent 58%),
-            rgba(255, 255, 255, 0.03);
-          box-shadow: 0 34px 110px rgba(0, 0, 0, 0.55);
-          isolation: isolate;
-        }
-
-        .about-visual-stage {
-          position: absolute;
-          inset: 0;
-          z-index: 1;
-          pointer-events: none;
-        }
-
-        .about-visual-stage-card {
-          position: absolute;
-          overflow: hidden;
-          border: 1px solid rgba(217, 163, 49, 0.28);
-          border-radius: 22px;
-          background:
-            linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025)),
-            rgba(0, 0, 0, 0.32);
-          box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.1),
-            0 22px 60px rgba(0, 0, 0, 0.48);
-          backdrop-filter: blur(12px);
-          animation: aboutVisualSoftFloat 7.5s ease-in-out infinite;
-          will-change: transform;
-        }
-
-        .about-visual-stage-card img {
-          width: 100%;
-          height: 100%;
-          object-fit: contain;
-          padding: 12px;
-          opacity: 0.94;
-          filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.34));
-        }
-
-        .about-visual-stage-card-1 {
-          left: 8%;
-          top: 8%;
-          width: 34%;
-          height: 45%;
-          animation-delay: -1s;
-        }
-
-        .about-visual-stage-card-2 {
-          right: 9%;
-          top: 10%;
-          width: 31%;
-          height: 42%;
-          animation-delay: -3s;
-        }
-
-        .about-visual-stage-card-3 {
-          left: 30%;
-          top: 29%;
-          width: 38%;
-          height: 48%;
-          z-index: 2;
-          animation-delay: -5s;
-        }
-
-        .about-visual-stage-card-4 {
-          right: 6%;
-          bottom: 23%;
-          width: 27%;
-          height: 36%;
-          animation-delay: -2s;
-        }
-
-        .about-visual-stage-card-5 {
-          left: 9%;
-          bottom: 22%;
-          width: 26%;
-          height: 35%;
-          animation-delay: -4s;
-        }
-
-        .about-visual-stage-card-6 {
-          left: 56%;
-          top: 40%;
-          width: 24%;
-          height: 32%;
-          opacity: 0.9;
-          animation-delay: -6s;
-        }
-
-        .about-visual-overlay {
-          position: absolute;
-          inset: 0;
-          z-index: 3;
-          background:
-            linear-gradient(90deg, rgba(0, 0, 0, 0.78), transparent 55%),
-            linear-gradient(0deg, rgba(0, 0, 0, 0.78), transparent 58%),
-            radial-gradient(circle at 70% 32%, transparent 0%, rgba(0, 0, 0, 0.18) 48%, rgba(0, 0, 0, 0.54) 100%);
-        }
-
-        .about-visual-card {
-          position: absolute;
-          z-index: 4;
-          left: 24px;
-          right: 24px;
-          bottom: 24px;
-          border: 1px solid rgba(217, 163, 49, 0.24);
-          border-radius: 20px;
-          padding: 20px;
-          background: rgba(0, 0, 0, 0.68);
-          backdrop-filter: blur(16px);
-        }
-
-        .about-visual-card strong,
-        .about-visual-card span {
-          display: block;
-        }
-
-        .about-visual-card strong {
-          color: #fff;
-          font-size: 18px;
-        }
-
-        .about-visual-card span {
-          margin-top: 6px;
-          color: rgba(247, 240, 223, 0.72);
-          font-size: 14px;
-          line-height: 1.6;
         }
 
         .about-grid {
@@ -649,16 +494,6 @@ export default function AboutPage() {
           color: #d9a331;
         }
 
-        @keyframes aboutVisualSoftFloat {
-          0%, 100% {
-            transform: translate3d(0, 0, 0) scale(1);
-          }
-
-          50% {
-            transform: translate3d(0, -10px, 0) scale(1.015);
-          }
-        }
-
         @media (max-width: 1180px) {
           .about-hero,
           .about-grid,
@@ -682,43 +517,8 @@ export default function AboutPage() {
             grid-template-columns: 1fr;
           }
 
-          .about-hero-visual {
-            min-height: 420px;
-          }
-
-          .about-visual-stage-card {
-            border-radius: 18px;
-          }
-
-          .about-visual-stage-card img {
-            padding: 10px;
-          }
-
-          .about-visual-stage-card-1 {
-            left: 5%;
-            top: 8%;
-            width: 43%;
-            height: 39%;
-          }
-
-          .about-visual-stage-card-2 {
-            right: 5%;
-            top: 12%;
-            width: 41%;
-            height: 38%;
-          }
-
-          .about-visual-stage-card-3 {
-            left: 23%;
-            top: 36%;
-            width: 54%;
-            height: 42%;
-          }
-
-          .about-visual-stage-card-4,
-          .about-visual-stage-card-5,
-          .about-visual-stage-card-6 {
-            display: none;
+          .about-founder-visual {
+            width: min(100%, 460px);
           }
 
           .leader-image {
@@ -726,11 +526,6 @@ export default function AboutPage() {
           }
         }
 
-        @media (prefers-reduced-motion: reduce) {
-          .about-visual-stage-card {
-            animation: none !important;
-          }
-        }
 
       `}</style>
     </main>
