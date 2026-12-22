@@ -1,10 +1,10 @@
 export default function Head() {
   return (
     <>
-      <title>About Us — Gastronomist International</title>
+      <title>Read About Us — Beyond the Kitchen | Gastronomist International</title>
       <meta
         name="description"
-        content="About Gastronomist International — community, mission, vision, and leadership."
+        content="Read About Gastronomist International through Beyond the Kitchen, an interactive bilingual editorial magazine about our story, mission, values, members, and founder."
       />
     </>
   )

@@ -31,7 +31,7 @@ const dictionary: Record<Language, Dictionary> = {
     "nav.chefs": "Our Chefs",
     "nav.editorialMagazine": "Editorial Magazine",
     "nav.press": "Press Release",
-    "nav.about": "About Us",
+    "nav.about": "Read About Us",
     "nav.shop": "Shop",
 
     "common.menu": "Menu",
