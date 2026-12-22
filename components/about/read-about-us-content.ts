@@ -92,7 +92,7 @@ export const magazinePages: MagazinePage[] = [
       "Объединённые страстью к своему делу. Связанные стремлением к совершенству. Вдохновлённые гастрономией.",
       "United by passion. Connected by excellence. Inspired by gastronomy."
     ),
-    image: "/images/manzo.png",
+    image: "/images/culinary_1.png",
     imageAlt: L("Авторская гастрономическая подача", "Contemporary fine-dining presentation"),
     layout: "cover",
   },
@@ -154,7 +154,7 @@ export const magazinePages: MagazinePage[] = [
         "Across the world, countless exceptionally talented chefs dedicate their lives to mastering their craft. They lead kitchen teams, develop extraordinary dishes, preserve culinary traditions and contribute significantly to the hospitality industry."
       ),
     ],
-    image: "/images/filetto.png",
+    image: "/images/culinary_4.png",
     imageAlt: L("Современная авторская гастрономия", "Contemporary author-driven gastronomy"),
     layout: "photo-left",
     folio: 3,
@@ -212,7 +212,7 @@ export const magazinePages: MagazinePage[] = [
         "We believe the journey of an exceptional chef should be supported not only by professional skill and determination but also by opportunities to learn, connect, gain recognition and grow."
       ),
     ],
-    image: "/images/capesante.png",
+    image: "/images/filetto.png",
     imageAlt: L("Точная профессиональная подача блюда", "Precision professional plating"),
     layout: "photo-right",
     folio: 5,
@@ -283,7 +283,7 @@ export const magazinePages: MagazinePage[] = [
         ),
       },
     ],
-    image: "/images/arancia.png",
+    image: "/images/culinary_2.png",
     imageAlt: L("Современное блюдо с акцентом на ремесло", "Contemporary dish highlighting culinary craftsmanship"),
     layout: "photo-left",
     folio: 7,
@@ -502,7 +502,7 @@ export const magazinePages: MagazinePage[] = [
         "At Gastronomist International, we believe culinary excellence knows no borders, talent has no nationality, and professional success becomes more meaningful when knowledge and opportunities are shared."
       ),
     ],
-    image: "/images/couscous.png",
+    image: "/images/culinary_3.png",
     imageAlt: L("Кулинарное ремесло и современная подача", "Culinary craftsmanship and contemporary presentation"),
     layout: "photo-right",
     folio: 15,
