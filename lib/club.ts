@@ -32,6 +32,10 @@ const url = z
   .max(1024)
   .refine((s) => !s || (/^https:\/\/[^\s@]+$/i.test(s) && URL.canParse(s)))
   .default("")
+const campaign = {
+  banner: z.string().max(240000).regex(/^[A-Za-z0-9+/]*={0,2}$/).default(""),
+  link_label: z.string().trim().max(120).default(""),
+}
 const article = z.object({
   title: text(),
   story: long,
@@ -132,7 +136,8 @@ export const inputs: Record<string, z.ZodTypeAny> = {
   "admin.seen": z.object(id),
   thread: z.object({ subject: text(), category: text(80), body: text(5000) }),
   reply: z.object({ ...id, body: text(5000) }),
-  "admin.reply": z.object({ ...id, body: text(5000) }),
+  "admin.thread": z.object({ recipient: uuid, subject: text(), body: long, url, ...campaign }).refine(v => !!(v.body || v.banner || v.url)),
+  "admin.reply": z.object({ ...id, body: long, url, ...campaign }).refine(v => !!(v.body || v.banner || v.url)),
   "admin.close": z.object(id),
   "admin.pay": z.object({ ...why, evidence: text(500) }),
   "admin.reject": z.object(why),
@@ -163,6 +168,8 @@ export const inputs: Record<string, z.ZodTypeAny> = {
   "admin.post": z
     .object({
       kind: z.enum(["announcement", "news", "feature", "channel"]),
+      ...campaign,
+      ru_link_label: z.string().trim().max(120).default(""),
       title: text(),
       body: long,
       ru_title: short,
@@ -172,7 +179,7 @@ export const inputs: Record<string, z.ZodTypeAny> = {
       starts: z.union([z.literal(""), z.string().datetime()]),
     })
     .refine((v) =>
-      v.kind === "announcement" || v.kind === "news" ? !!v.body : !!v.url,
+      v.kind === "announcement" || v.kind === "news" ? !!(v.body || v.banner || v.url) : !!v.url,
     ),
 }
 export type Actor = { id: string; token: string; mfa: boolean; factor?: string }

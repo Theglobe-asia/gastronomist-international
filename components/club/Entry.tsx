@@ -8,6 +8,7 @@ import {
   HiOutlineIdentification,
   HiOutlineLockClosed,
 } from "react-icons/hi2"
+import CommandCenter from "./CommandCenter"
 import { Row, Languages, Logout, Install, Stamp, call, useCopy } from "./Common"
 
 function MemberMasthead() {
@@ -506,12 +507,7 @@ export function Entry({
           )}
         </section>
         {admin ? (
-          <aside className="gc-photo" aria-hidden="true">
-            <div>
-              <small>Gastronomist International</small>
-              <span>{t("Administration", "Администрация")}</span>
-            </div>
-          </aside>
+          <CommandCenter />
         ) : (
           <World />
         )}

@@ -47,7 +47,7 @@ export async function GET(req: Request) {
   try {
     const id = uuid.parse(new URL(req.url).searchParams.get("image"))
     const image = await rpc(
-      "image",
+      new URL(req.url).searchParams.has("campaign") ? "campaign.image" : "image",
       { id },
       await current(new URL(req.url).searchParams.get("area") === "admin"),
     )
@@ -83,15 +83,18 @@ export async function POST(req: Request) {
       response.headers.set("X-Photo-Bytes", String(image.length))
       return response
     }
-    if (size > 120000 || !type.startsWith("application/json"))
+    const staff = new URL(req.url).searchParams.get("area") === "admin"
+    const maximum = staff ? 350000 : 120000
+    if (size > maximum || !type.startsWith("application/json"))
       throw new Failure("invalid")
+    const rawJson = await req.text()
+    if (Buffer.byteLength(rawJson) > maximum) throw new Failure("invalid")
     const { op, p } = z
       .object({
         op: z.string().max(40),
         p: z.record(z.string(), z.unknown()).default({}),
       })
-      .parse(await req.json())
-    const staff = new URL(req.url).searchParams.get("area") === "admin"
+      .parse(JSON.parse(rawJson))
     if (op === "logout") {
       await signOut(staff)
       return reply(true)
@@ -203,7 +206,14 @@ export async function POST(req: Request) {
       await limit(req, op, 24, user.id)
       await limit(req, op, 55)
     }
-    return reply(await rpc(op, inputs[op].parse(p), user))
+    const validated = inputs[op].parse(p)
+    if (["admin.post", "admin.reply", "admin.thread"].includes(op) && validated && typeof validated === "object" && "banner" in validated && typeof validated.banner === "string" && validated.banner) {
+      if (!user.mfa || !(await rpc("session", {}, user)).admin) throw new Failure("denied")
+      await limit(req, "campaign", 24, user.id)
+      try { validated.banner = (await compressPhoto(Buffer.from(validated.banner, "base64"))).toString("base64") }
+      catch { throw new Failure("invalid") }
+    }
+    return reply(await rpc(op, validated, user))
   } catch (e) {
     return failure(e)
   }

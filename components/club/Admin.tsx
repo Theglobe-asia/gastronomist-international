@@ -4,6 +4,8 @@ import Link from "next/link"
 import { Article } from "./Studio"
 import { Blank, match, Modal, Row, Run, Search, useCopy } from "./Common"
 import { stories } from "./Desk"
+import { BannerField, CampaignContent, CampaignLinks, CampaignLivePreview } from "./Campaign"
+import CommandCenter from "./CommandCenter"
 
 export default function Admin({
   db,
@@ -142,6 +144,7 @@ export default function Admin({
     <>
       {k === "home" && (
         <>
+          <CommandCenter stats={stats} />
           <div className="gc-hero">
             <small>{t("Executive overview", "Обзор руководителя")}</small>
             <h2>{t("Membership & operations", "Членство и управление")}</h2>
@@ -344,6 +347,7 @@ export default function Admin({
                 {t("Canonical article", "Исходная статья")}
                 <select
                   required
+                  name="url"
                   value={url}
                   onChange={(e) => link(e.target.value)}
                 >
@@ -361,6 +365,8 @@ export default function Admin({
                 </select>
               </label>
             )}
+            <div className="gc-campaign-heading"><small>GASTRONOMIST INTERNATIONAL</small><h2>{t("Campaign studio", "Студия публикаций")}</h2></div>
+            <BannerField />
             <div className="gc-grid">
               {["", "ru_"].map((prefix) => (
                 <div key={prefix}>
@@ -377,25 +383,13 @@ export default function Admin({
                     <textarea
                       name={prefix + "body"}
                       maxLength={5000}
-                      required={
-                        !prefix && ["news", "announcement"].includes(postKind)
-                      }
+
                     />
                   </label>
                 </div>
               ))}
             </div>
-            {postKind !== "feature" && (
-              <label>
-                URL · https
-                <input
-                  type="url"
-                  name="url"
-                  pattern="https://.+"
-                  required={postKind === "channel"}
-                />
-              </label>
-            )}
+            <CampaignLinks bilingual destination={postKind !== "feature"} required={postKind === "channel"} />
             {k === "composer" && (
               <label>
                 {t("Recipients", "Получатели")}
@@ -429,15 +423,16 @@ export default function Admin({
               )}
               <input type="datetime-local" name="starts" />
             </label>
+            <CampaignLivePreview bilingual />
             <button className="gold">{t("Preview", "Просмотр")}</button>
           </form>
           {draft && (
             <Modal title={draft.title} close={() => preview(undefined)}>
-              <p>{draft.body}</p>
-              <h3>{draft.ru_title}</h3>
-              <p>{draft.ru_body}</p>
+              <CampaignContent item={draft} admin localized={false} />
+              {draft.ru_title && <h3>{draft.ru_title}</h3>}
+              {draft.ru_body && <CampaignContent item={{...draft, body:draft.ru_body, link_label:draft.ru_link_label, banner:""}} admin localized={false} />}
               <p>
-                {draft.url} · {draft.target} ·{" "}
+                {draft.target} ·{" "}
                 {draft.starts && time(draft.starts)}
               </p>
               <button
@@ -462,8 +457,7 @@ export default function Admin({
                     : t("Available", "Доступно")}
                 </small>
                 <h3>{x.title}</h3>
-                <p>{x.body}</p>
-                <p>{x.url}</p>
+                <CampaignContent item={x} admin />
                 <p>
                   {t("Assigned / read", "Назначено / прочитано")} · {x.assigned}{" "}
                   / {x.seen}

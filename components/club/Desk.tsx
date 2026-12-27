@@ -42,6 +42,7 @@ import {
 } from "./Common"
 import { Article, Studio } from "./Studio"
 import Admin from "./Admin"
+import { BannerField, CampaignContent, CampaignLinks, CampaignLivePreview } from "./Campaign"
 
 const memberIcons: Record<string, typeof HiOutlineHome> = {
   home: HiOutlineHome,
@@ -390,21 +391,7 @@ function Member({
       (section === "alerts" ? x.assigned : x.kind === section) &&
       match([x.title, x.body, x.ru_title, x.ru_body], q),
   )
-  const content = (a: Row) => (
-    <>
-      <p>{text(a, "body")}</p>
-      {a.url && (
-        <a
-          className="btn"
-          href={a.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {t("Open", "Открыть")} ↗︎
-        </a>
-      )}
-    </>
-  )
+  const content = (a: Row) => <CampaignContent item={a} />
   const cards = (rows: Row[]) => (
     <div className="gc-grid">
       {rows.map((w) => (
@@ -562,10 +549,11 @@ function Member({
       {section === "library" && (
         <>
           {feature && (
-            <a className="gc-hero" href={feature.url}>
+            <div className="gc-card gc-feature-campaign">
               <small>{l("feature")}</small>
-              <h2>{text(feature, "title")} ↗︎</h2>
-            </a>
+              <h2>{text(feature, "title")}</h2>
+              {content(feature)}
+            </div>
           )}
           <div className="gc-tools">
             <Search value={q} change={search} />
@@ -721,6 +709,7 @@ function Member({
 
 function Inbox({ admin, db, run }: { admin: boolean; db: Row; run: Run }) {
   const { l, t, time } = useCopy()
+  const [revision, resetBanner] = useState(0)
   const [id, focus] = useState(""),
     [q, search] = useState("")
   const thread = db.inbox.find((x: Row) => x.id === id)
@@ -728,6 +717,16 @@ function Inbox({ admin, db, run }: { admin: boolean; db: Row; run: Run }) {
   return (
     <>
       <Search value={q} change={search} />
+      {admin && <details className="gc-card">
+        <summary>{t("New member message", "Новое сообщение участнику")}</summary>
+        <form onSubmit={async e=>{e.preventDefault();const f=e.currentTarget;if(await run("admin.thread",Object.fromEntries(new FormData(f)))){f.reset();resetBanner(v=>v+1)}}}>
+          <label>{t("Recipient", "Получатель")}<select name="recipient" required defaultValue=""><option value="">—</option>{db.members.filter((m:Row)=>m.uid && m.state==="active" && m.status==="verified").map((m:Row)=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+          <label>{t("Subject", "Тема")}<input name="subject" required maxLength={180}/></label>
+          <label>{t("Message", "Сообщение")}<textarea name="body" maxLength={5000}/></label>
+          <BannerField key={"new-"+revision}/><CampaignLinks/><CampaignLivePreview/>
+          <button className="gold">{t("Send message", "Отправить сообщение")}</button>
+        </form>
+      </details>}
       {!admin && (
         <details className="gc-card">
           <summary>＋ {t("New conversation", "Начать диалог")}</summary>
@@ -799,7 +798,7 @@ function Inbox({ admin, db, run }: { admin: boolean; db: Row; run: Run }) {
                 {m.staff ? t("Administration", "Администрация") : thread.name} ·{" "}
                 {time(m.created)} {m.seen ? "✓" : ""}
               </small>
-              <p>{m.body}</p>
+              <CampaignContent item={m} admin={admin} />
             </div>
           ))}
           {!thread.closed && (
@@ -810,16 +809,17 @@ function Inbox({ admin, db, run }: { admin: boolean; db: Row; run: Run }) {
                 if (
                   await run(prefix + "reply", {
                     id,
-                    body: new FormData(f).get("body"),
+                    ...Object.fromEntries(new FormData(f)),
                   })
                 )
-                  f.reset()
+                  { f.reset(); resetBanner(v=>v+1) }
               }}
             >
               <label>
                 {t("Reply", "Ответ")}
-                <textarea required name="body" maxLength={5000} />
+                <textarea required={!admin} name="body" maxLength={5000} />
               </label>
+              {admin && <><BannerField key={revision} /><CampaignLinks /><CampaignLivePreview/></>}
               <button className="gold">{t("Send", "Отправить")}</button>
             </form>
           )}
