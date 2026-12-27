@@ -1,6 +1,8 @@
 # Gastronomist International · Membership release
 
-**Start here.** This update contains only new and modified files. Apply it to the existing checkout. Your original images, member data and editorial articles remain in place. The reference is the uploaded Windows working tree at local HEAD 1ced376 including its uncommitted member and image changes. The app has no production database connection until you configure it. Keep a copy of the original upload.
+**For the self-registration update on commit 02ba4eb**, use the upgrade instructions packaged with the patch. The existing database needs only database/05-member-access.sql. See docs/operations.md for the new flow. The original release manifest and staging script below describe the initial installation and must not be used for this patch.
+
+**Original installation.** This update contains only new and modified files. Apply it to the existing checkout. Your original images, member data and editorial articles remain in place. The reference is the uploaded Windows working tree at local HEAD 1ced376 including its uncommitted member and image changes. The app has no production database connection until you configure it. Keep a copy of the original upload.
 
 | Entry | Purpose |
 | --- | --- |
@@ -67,11 +69,11 @@ psql "service=gi-staging" -X -v ON_ERROR_STOP=1 -f database\01-install.sql
 npm run dev
 ```
 
-1. At http://localhost:3000/portal select **Already activated? Sign in**. Verify the owner's email with the one-time code. Stop at activation. A certificate is unnecessary for the administrator role.
-2. In Supabase Authentication → Users, identify that verified owner and copy the account UUID. In SQL Editor paste database/02-owner.sql, replace REPLACE_WITH_VERIFIED_AUTH_UUID only in the editor, then execute. The bootstrap refuses to run a second time. Keep the template in Git unchanged.
-3. Open http://localhost:3000/admin. Enroll the displayed private setup key in your authenticator and confirm a six-digit code. Keep account recovery information offline. Grant additional admins only to verified accounts. A second verified administrator can provide recovery. For lost TOTP access follow the provider's verified recovery procedure.
-4. Run database/03-verify.sql in SQL Editor. Expect all flags true, broken_links zero and the original certificate count unchanged before issuing any new certificates.
-5. Stop the development server with Ctrl+C before a production build. Configure the production origin and keys independently. Run the same database sequence in production after staging verification. For first-owner access before cutover, create and verify the production account in Supabase Auth first, bootstrap it in SQL Editor, then complete MFA on the deployed site.
+1. For a new, empty membership installation only, apply 04-fixed-owner.sql after 01-install.sql. Skip 02-owner.sql. The verified owner is fixed to the original administrative address.
+2. Apply 05-member-access.sql once. Every original, unlinked, verified membership number acts as a private first-use credential. Use the patch only with confidential, hard-to-guess numbers. Do not add owner emails to the public registry.
+3. Open http://localhost:3000/admin and verify the fixed owner email, then enroll the authenticator on first use. The owner needs no membership code.
+4. Run 03-verify.sql in SQL Editor. Expect all flags true, broken_links zero and the original certificate count unchanged before issuing new certificates.
+5. Stop the development server before building. Verify the correct origin, authentication provider and server keys for each environment.
 
 ## 4. Validate
 

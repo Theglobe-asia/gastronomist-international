@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server"
-import { cookies } from "next/headers"
+
 import { z } from "zod"
 import sharp from "sharp"
 import {
   auth,
   current,
   checkOrigin,
-  cookieName,
+  signOut,
+  serial,
   Failure,
   rpc,
   inputs,
@@ -45,7 +46,11 @@ function failure(e: unknown) {
 export async function GET(req: Request) {
   try {
     const id = uuid.parse(new URL(req.url).searchParams.get("image"))
-    const image = await rpc("image", { id }, await current())
+    const image = await rpc(
+      "image",
+      { id },
+      await current(new URL(req.url).searchParams.get("area") === "admin"),
+    )
     if (!image) return reply({}, 404)
     return new Response(new Uint8Array(Buffer.from(image, "base64")), {
       headers: { ...nocache, "Content-Type": "image/webp" },
@@ -97,38 +102,86 @@ export async function POST(req: Request) {
     if (size > 120000 || !type.startsWith("application/json"))
       throw new Failure("invalid")
     const { op, p } = z
-      .object({ op: z.string().max(40), p: z.record(z.string(), z.unknown()).default({}) })
+      .object({
+        op: z.string().max(40),
+        p: z.record(z.string(), z.unknown()).default({}),
+      })
       .parse(await req.json())
+    const staff = new URL(req.url).searchParams.get("area") === "admin"
     if (op === "logout") {
-      const jar = await cookies(),
-        old = jar.get(cookieName)?.value
-      jar.delete(cookieName)
-      if (old) await auth("logout?scope=local", {}, old).catch(() => null)
+      await signOut(staff)
       return reply(true)
     }
     if (op === "otp" || op === "login") {
-      const address = email.parse(p.email)
-      await limit(req, op, 18)
-      await limit(req, op, op === "otp" ? 4 : 8, address)
-      if (op === "otp") {
-        try {
-          await auth("otp", { email: address, create_user: true })
-        } catch (e) {
-          if (!(e instanceof Failure) || e.message !== "auth") throw e
-        }
+      await limit(req, op, 24)
+      const lookup = op === "otp"
+      const statusOnly = !staff && p.statusOnly === true
+      let address: string
+      let number = ""
+      if (staff || statusOnly) {
+        address = email.parse(p.email)
+        if (staff && address !== "gastronomist.intl@gmail.com")
+          throw new Failure("denied")
       } else {
-        const code = z
-          .string()
-          .regex(/^\d{6,10}$/)
-          .parse(p.code)
-        await setSession(
-          await auth("verify", { type: "email", email: address, token: code }),
+        number = serial.parse(
+          typeof p.serial === "string" ? p.serial.replace(/\s/g, "") : p.serial,
         )
+        await limit(req, op + "-serial", lookup ? 10 : 8, number)
+        const target = await rpc("member.address", { serial: number })
+        if (!target) throw new Failure("membership")
+        if (!target.email && !p.email && lookup)
+          return reply({ needsEmail: true })
+        // Only an unbound original certificate can register a new email.
+        // Ignore attempted substitutions for existing accounts and issued applications.
+        address = email.parse(target.email || p.email)
       }
-      return reply(true)
+      await limit(req, op, lookup ? 4 : 8, address)
+      if (lookup) {
+        await auth("otp", { email: address, create_user: true })
+        return reply({ sent: true })
+      }
+      const code = z
+        .string()
+        .trim()
+        .regex(/^\d{6,10}$/)
+        .parse(p.code)
+      const grant = await auth("verify", {
+        type: "email",
+        email: address,
+        token: code,
+      })
+      const actor = {
+        id: uuid.parse(grant.user?.id),
+        token: grant.access_token,
+        mfa: false,
+      }
+      try {
+        if (statusOnly) {
+          const result = await rpc("session", {}, actor)
+          await auth("logout?scope=local", {}, grant.access_token).catch(
+            () => null,
+          )
+          return reply({ application: result.application })
+        }
+        if (staff) {
+          if (!(await rpc("session", {}, actor)).admin)
+            throw new Failure("denied")
+        } else {
+          await rpc("member.activate", { serial: number }, actor)
+        }
+        await setSession(grant, staff)
+        return reply(true)
+      } catch (e) {
+        await auth("logout?scope=local", {}, grant.access_token).catch(
+          () => null,
+        )
+        throw e
+      }
     }
-    const user = await current()
+    const user = await current(staff)
     if (!user) throw new Failure("denied")
+    if (staff !== (op.startsWith("admin.") || op === "enroll" || op === "mfa"))
+      throw new Failure("denied")
     if (op === "enroll" || op === "mfa") {
       await limit(req, "mfa", 10, user.id)
       if (!(await rpc("session", {}, user)).admin) throw new Failure("denied")
@@ -157,17 +210,13 @@ export async function POST(req: Request) {
           { challenge_id: challenge.id, code },
           user.token,
         ),
+        true,
       )
       return reply(true)
     }
     if (!Object.hasOwn(inputs, op)) throw new Failure("invalid")
-    if (
-      op === "claim" ||
-      op === "reply" ||
-      op === "thread" ||
-      op === "report"
-    ) {
-      await limit(req, op, op === "claim" ? 5 : 24, user.id)
+    if (op === "reply" || op === "thread" || op === "report") {
+      await limit(req, op, 24, user.id)
       await limit(req, op, 55)
     }
     return reply(await rpc(op, inputs[op].parse(p), user))

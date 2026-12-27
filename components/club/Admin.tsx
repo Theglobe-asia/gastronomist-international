@@ -32,7 +32,7 @@ export default function Admin({
     reject: t("Reject application", "Отклонить заявку"),
     issue: t("Approve & issue", "Одобрить и выдать"),
     replace: t("Replace certificate", "Заменить сертификат"),
-    claim: t("Confirm identity", "Подтвердить личность"),
+    activate: t("Membership activated", "Членство активировано"),
     revoke: t("Revoke certificate", "Аннулировать сертификат"),
     member: t("Manage access", "Управлять доступом"),
     moderate: t("Publish", "Опубликовать"),
@@ -47,11 +47,7 @@ export default function Admin({
     bootstrap: t("Initial administrator", "Первый администратор"),
   }
   const btn = (op: string, r: Row, approve = true) => {
-    const title = approve
-      ? label[op]
-      : op === "claim"
-        ? t("Decline", "Отклонить")
-        : t("Return to author", "Вернуть автору")
+    const title = approve ? label[op] : t("Return to author", "Вернуть автору")
     return (
       <button key={op + approve} onClick={() => set({ op, title, r, approve })}>
         {title}
@@ -87,7 +83,7 @@ export default function Admin({
     ).length,
     applications: db.applications.filter((x: Row) => x.state === "paid").length,
     payments: pending("applications"),
-    claims: pending("claims"),
+    claims: db.claims.filter((r: Row) => r.state === "linked").length,
     certificates: db.certificates.length,
     inbox: db.inbox.filter((x: Row) => !x.closed).length,
     moderation: db.works.filter((x: Row) => x.stage === "review").length,
@@ -163,8 +159,8 @@ export default function Admin({
           </div>
           <p>
             {t(
-              "Counts reflect linked active accounts, paid applications awaiting issuance, unverified payments, pending claims, all certificates, open conversations, submissions awaiting review and announcements.",
-              "Показаны активные аккаунты, оплаченные заявки к выдаче, неподтверждённые платежи, запросы активации, все сертификаты, открытые диалоги, материалы на проверке и объявления.",
+              "Counts reflect linked active accounts, paid applications awaiting issuance, unverified payments, automatic activations, all certificates, open conversations, submissions awaiting review and announcements.",
+              "Показаны активные аккаунты, оплаченные заявки к выдаче, неподтверждённые платежи, автоматические активации, все сертификаты, открытые диалоги, материалы на проверке и объявления.",
             )}
           </p>
         </>
@@ -214,35 +210,29 @@ export default function Admin({
       )}
       {k === "claims" && (
         <>
-          {filters(["pending", "approved", "rejected"])}
+          {filters(["unlinked", "issued", "linked"])}
           <p>
             {t(
-              "Independently verify the holder and membership eligibility. A certificate number alone is insufficient.",
-              "Независимо проверьте владельца и право на членство. Одного номера недостаточно.",
+              "Members activate automatically by email. No approval is needed.",
+              "Участники активируют доступ по электронной почте. Подтверждение администратора не требуется.",
             )}
           </p>
-          {filtered.map((x) => (
-            <section key={x.id} className="gc-card">
-              <small>
-                {l(x.state)} · {time(x.created)}
-              </small>
-              <h3>{x.name}</h3>
-              <p>
-                {x.email} · {x.type} · {x.serial} · {l(x.status)}
-              </p>
-              {x.expected && (
-                <p>
-                  {l("applications")} · {x.expected}
-                </p>
-              )}
-              {x.state === "pending" && (
-                <div className="gc-tools">
-                  {btn("claim", x)}
-                  {btn("claim", x, false)}
+          <div className="gc-activation-list">
+            {filtered.map((x) => (
+              <section key={x.id} className="gc-row">
+                <div>
+                  <strong>{x.name}</strong>
+                  <p>
+                    {x.kind} · {x.serial}
+                  </p>
                 </div>
-              )}
-            </section>
-          ))}
+                <div>
+                  {x.email && <p>{x.email}</p>}
+                  <small data-linked={x.state === "linked"}>{l(x.state)}</small>
+                </div>
+              </section>
+            ))}
+          </div>
           {!filtered.length && <Blank />}
         </>
       )}

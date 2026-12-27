@@ -1,10 +1,11 @@
 import { cookies } from "next/headers"
 import { createHash } from "node:crypto"
 import { getSupabaseAdmin } from "./supabaseAdmin"
+import { names, sessionCookies, type Grant } from "./portal-cookies"
 import { z } from "zod"
 
 export class Failure extends Error {}
-export const cookieName = "gi_access"
+
 export const email = z.string().trim().email().max(254).toLowerCase()
 export const uuid = z.string().uuid()
 const text = (n = 180) => z.string().trim().min(1).max(n)
@@ -13,7 +14,7 @@ const long = z.string().trim().max(5000).default("")
 const reason = text(500)
 const id = { id: uuid }
 const why = { ...id, reason }
-const serial = text(40)
+export const serial = text(40)
   .toUpperCase()
   .regex(/^[A-Z0-9-]{3,40}$/)
 const issue = { ...why, serial, type: text(120) }
@@ -69,7 +70,6 @@ export const inputs: Record<string, z.ZodTypeAny> = {
   "admin.dashboard": empty,
   "admin.inbox": empty,
   "admin.export": empty,
-  claim: z.object({ serial }),
   prefs: z.object({ language: z.enum(["en", "ru"]), digest: z.boolean() }),
   save: z
     .object({
@@ -100,7 +100,6 @@ export const inputs: Record<string, z.ZodTypeAny> = {
   "admin.issue": z.object(issue),
   "admin.replace": z.object(issue),
   "admin.revoke": z.object(why),
-  "admin.claim": z.object({ ...why, approve: z.boolean() }),
   "admin.member": z.object({
     ...why,
     state: z.enum(["active", "suspended"]),
@@ -212,8 +211,8 @@ export async function auth(path: string, body?: object, token?: string) {
     )
   return res.status === 204 ? {} : res.json()
 }
-export async function current(): Promise<Actor | null> {
-  const token = (await cookies()).get(cookieName)?.value
+export async function current(staff = false): Promise<Actor | null> {
+  const token = (await cookies()).get(names(staff).access)?.value
   if (!token) return null
   try {
     const user = await auth("user", undefined, token)
@@ -223,6 +222,15 @@ export async function current(): Promise<Actor | null> {
       Buffer.from(token.split(".")[1], "base64url").toString(),
     )
     if (claims.sub !== user.id || claims.exp * 1000 <= Date.now()) return null
+    if (
+      !uuid.safeParse(claims.session_id).success ||
+      !(await rpc(
+        "session.live",
+        { sid: claims.session_id },
+        { id: user.id, token, mfa: false },
+      ))
+    )
+      return null
     return {
       token,
       id: user.id,
@@ -232,12 +240,13 @@ export async function current(): Promise<Actor | null> {
           f.status === "verified" && f.factor_type === "totp",
       )?.id,
     }
-  } catch {
-    return null
+  } catch (e) {
+    if (e instanceof Failure && e.message === "auth") return null
+    throw e
   }
 }
-export async function session() {
-  const user = await current()
+export async function session(staff = false) {
+  const user = await current(staff)
   if (!user) return null
   return {
     ...(await rpc("session", {}, user)),
@@ -245,16 +254,36 @@ export async function session() {
     factor: !!user.factor,
   }
 }
-export async function setSession(result: {
-  access_token: string
-  expires_in: number
-}) {
-  if (!result.access_token) throw new Failure("auth")
-  ;(await cookies()).set(cookieName, result.access_token, {
-    httpOnly: true,
-    secure: process.env.GI_ORIGIN?.startsWith("https://") ?? true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: Math.min(3600, result.expires_in || 3600),
-  })
+export async function setSession(result: Grant, staff: boolean) {
+  if (
+    !result.access_token ||
+    !result.refresh_token ||
+    !Number.isFinite(result.expires_in)
+  )
+    throw new Failure("auth")
+  const jar = await cookies()
+  for (const cookie of sessionCookies(staff, result)) jar.set(cookie)
+}
+export async function signOut(staff: boolean) {
+  const jar = await cookies()
+  const { access, refresh } = names(staff)
+  const token = jar.get(access)?.value
+  const replacement = jar.get(refresh)?.value
+  jar.delete(access)
+  jar.delete(refresh)
+  if (token) {
+    try {
+      await auth("logout?scope=local", {}, token)
+      return
+    } catch {
+      /* access token may have just expired */
+    }
+  }
+  if (replacement) {
+    const grant = await auth("token?grant_type=refresh_token", {
+      refresh_token: replacement,
+    }).catch(() => null)
+    if (grant?.access_token)
+      await auth("logout?scope=local", {}, grant.access_token).catch(() => null)
+  }
 }

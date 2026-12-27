@@ -7,7 +7,7 @@ export default async function Admin({
 }: {
   params: Promise<{ section: string }>
 }) {
-  const s = await session()
+  const s = await session(true)
   if (!s?.admin || !s.mfa) redirect("/access")
   return <Desk admin section={(await params).section} />
 }

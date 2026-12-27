@@ -8,13 +8,25 @@ test.beforeEach(async ({ page }) => {
 })
 async function login(page, who = "chef") {
   await page.goto(who === "owner" ? "/access" : "/portal")
-  if (who !== "owner") await page.getByText(/Already activated/).click()
-  await page.locator("input[type=email]").fill(who + "@example.test")
-  await page.getByText("Send code").click()
+  await page.waitForLoadState("networkidle")
+  if (who === "owner") {
+    await page.locator("input[type=email]").fill("gastronomist.intl@gmail.com")
+    await page.getByText("Send code").click()
+  } else {
+    await page
+      .locator("[name=serial]")
+      .fill(who === "chef" ? "DEMO-1" : "DEMO-2")
+    await page.getByRole("button", { name: /Continue/ }).click()
+    if (who === "legacy") {
+      await page.locator("input[type=email]").fill("legacy@example.test")
+      await page.getByText("Send code").click()
+    }
+  }
   await page.locator("input[name=code]").fill("123456")
   await page.getByRole("button", { name: /Continue/ }).click()
   if (who === "owner") {
     await page.getByText("Authenticator code").waitFor()
+    await page.waitForLoadState("networkidle")
     await page.locator("input[name=code]").fill("654321")
     await page.getByRole("button", { name: /Continue/ }).click()
   }
@@ -41,19 +53,20 @@ test("public archive, anonymous access and bilingual welcome", async ({
   await expect(page).toHaveURL(/access/)
   await page.goto("/portal/recipe")
   await expect(page).toHaveURL(/\/portal$/)
+  await page.waitForLoadState("networkidle")
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole("button", { name: "RU", exact: true }).click()
-  await expect(page.locator("h1")).toContainText("Вы состоите")
+  await expect(page.locator("h1")).toContainText("Кабинет участника")
   await page.reload()
-  await expect(page.locator("h1")).toContainText("Вы состоите")
+  await expect(page.locator("h1")).toContainText("Кабинет участника")
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390)
   await page.getByRole("button", { name: "EN", exact: true }).click()
   await page.mouse.move(2, 2)
-  await expect(page.locator("h1")).toContainText("Are you")
+  await expect(page.locator("h1")).toContainText("Member Portal")
   if (process.env.GI_SHOTS) await page.screenshot({ path: "../mobile.png" })
-  await page.getByText("No, become a member").click()
+  await page.getByText("Become a member").click()
   await page.locator("input[name=name]").fill("New applicant")
   await page.locator("input[name=email]").fill("new@example.test")
   await page.locator("input[name=countryCode]").fill("+1")
@@ -98,7 +111,8 @@ test("member workflow, media, privacy and navigation", async ({ page }) => {
     await expect(page.locator("main fieldset").first()).toBeVisible()
   }
   await page.goto("/admin")
-  await expect(page.getByText(/Access unavailable/)).toBeVisible()
+  await expect(page).toHaveURL(/access/)
+  await expect(page.locator("input[type=email]")).toBeVisible()
 })
 test("admin MFA and all sections", async ({ page }) => {
   await login(page, "owner")
@@ -122,6 +136,7 @@ test("admin MFA and all sections", async ({ page }) => {
     await page.goto("/admin/" + section)
     await expect(page.locator("main fieldset").first()).toBeVisible()
   }
+  await page.waitForLoadState("networkidle")
   await page.setViewportSize({ width: 375, height: 820 })
   await page.getByRole("button", { name: "RU", exact: true }).click()
   await expect(page.locator("h1")).toContainText("Журнал действий")
@@ -129,13 +144,89 @@ test("admin MFA and all sections", async ({ page }) => {
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375)
 })
-test("legacy claim awaits human approval", async ({ page }) => {
+test("first use registers an email automatically, resume persists and sign-out revokes access", async ({
+  page,
+  context,
+  browser,
+}) => {
   await login(page, "legacy")
-  await page.getByLabel("Certificate number").fill("DEMO-2")
-  await page.getByText("Request activation").click()
-  await expect(page.getByText(/If the certificate/)).toBeVisible()
+  await expect(page.locator(".gc-hero h2")).toHaveText(
+    "Welcome, Existing Chef!",
+  )
+  const original = await context.cookies()
+  const refresh = original.find((c) => c.name === "gi_refresh")
+  expect(refresh.httpOnly).toBe(true)
+  expect(refresh.expires).toBeGreaterThan(Date.now() / 1000 + 86400)
+  const reopened = await browser.newContext({
+    storageState: { cookies: [refresh], origins: [] },
+  })
+  try {
+    const fresh = await reopened.newPage()
+    await fresh.goto("http://127.0.0.1:3415/portal")
+    await expect(fresh.locator(".gc-hero")).toContainText("Existing Chef")
+    expect(
+      (await reopened.cookies()).find((c) => c.name === "gi_refresh").value,
+    ).not.toBe(refresh.value)
+    await fresh.getByRole("button", { name: "Sign out" }).click()
+    await expect(fresh.locator("[name=serial]")).toBeVisible()
+    expect(
+      (await reopened.cookies()).some((c) => c.name === "gi_refresh"),
+    ).toBe(false)
+  } finally {
+    await reopened.close()
+  }
   await page.goto("/portal/home")
-  await expect(page).toHaveURL(/\/portal$/)
+  await expect(page.locator("[name=serial]")).toBeVisible()
+  await login(page, "return")
+  await expect(page.locator(".gc-hero")).toContainText("Existing Chef")
+})
+test("renewed admin keeps MFA, member and admin remain separate", async ({
+  page,
+  context,
+}) => {
+  await login(page, "owner")
+  await expect(page.locator(".gc-hero")).toContainText(
+    "Membership & operations",
+  )
+  await context.clearCookies({ name: "gi_staff_access" })
+  await page.goto("/admin/claims")
+  await expect(page.getByText(/Members activate automatically/)).toBeVisible()
+  await expect(page.getByText("Confirm identity")).toHaveCount(0)
+  await login(page)
+  await expect(page.locator(".gc-hero")).toContainText("Local Chef")
+  await context.clearCookies({ name: "gi_access" })
+  await page.reload()
+  await expect(page.locator(".gc-hero")).toContainText("Local Chef")
+  await page.getByRole("button", { name: "Sign out" }).click()
+  await expect(page.locator("[name=serial]")).toBeVisible()
+  await page.goto("/admin")
+  await expect(page.locator(".gc-hero")).toContainText(
+    "Membership & operations",
+  )
+  await page.getByRole("button", { name: "Sign out" }).click()
+  await expect(page.locator("input[type=email]")).toBeVisible()
+  await page.goto("/admin/home")
+  await expect(page).toHaveURL(/access/)
+})
+test("invalid number and wrong OTP grant no session, internal lookup is inaccessible", async ({
+  request,
+  baseURL,
+}) => {
+  const send = (op, p) =>
+    request.post("/api/club", { headers: { origin: baseURL }, data: { op, p } })
+  expect((await send("otp", { serial: "MISSING-4" })).ok()).toBe(false)
+  expect((await send("member.address", { serial: "DEMO-1" })).status()).toBe(
+    403,
+  )
+  const otp = await send("otp", {
+    serial: "DEMO-1",
+    email: "legacy@example.test",
+  })
+  expect(await otp.json()).toEqual({ sent: true })
+  expect((await send("login", { serial: "DEMO-1", code: "000000" })).ok()).toBe(
+    false,
+  )
+  expect((await send("dashboard", {})).status()).toBe(403)
 })
 test("manual evidence precedes issuance, notifications and audit", async ({
   page,
@@ -175,7 +266,9 @@ test("manual evidence precedes issuance, notifications and audit", async ({
   await modal.getByRole("button", { name: /Confirm ·/ }).click()
   await expect(modal).toHaveCount(0)
   await page.goto("/admin/certificates")
-  await expect(page.locator("summary").filter({ hasText: "GI-TEST-2026" })).toBeVisible()
+  await expect(
+    page.locator("summary").filter({ hasText: "GI-TEST-2026" }),
+  ).toBeVisible()
   await page.goto("/admin/composer")
   await page.locator("input[name=title]").fill("Welcome")
   await page.locator("textarea[name=body]").fill("Test bulletin")
@@ -211,4 +304,45 @@ test("service worker serves only a safe offline portal fallback", async ({
     "/portal/icon-512.png",
     "/portal/offline.html",
   ])
+})
+
+test("both sign-in pages fit small screens, and application status cannot sign a member in", async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  for (const path of ["/access", "/portal"]) {
+    await page.goto(path)
+    await page.waitForLoadState("networkidle")
+    for (const width of [320, 768, 1440]) {
+      await page.setViewportSize({ width, height: 850 })
+      for (const lang of ["RU", "EN"]) {
+        await page.getByRole("button", { name: lang, exact: true }).click()
+        await expect(page.locator("html")).toHaveAttribute(
+          "lang",
+          lang.toLowerCase(),
+        )
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBeLessThanOrEqual(width)
+        if (
+          process.env.GI_SHOTS &&
+          (width === 1440 || width === 320) &&
+          lang === "RU"
+        ) {
+          await page.screenshot({
+            path: "../gi-" + path.slice(1) + "-" + width + ".png",
+            fullPage: true,
+          })
+        }
+      }
+    }
+  }
+  const payload = { email: "legacy@example.test", statusOnly: true }
+  const send = (op, p) =>
+    request.post("/api/club", { headers: { origin: baseURL }, data: { op, p } })
+  expect((await send("otp", payload)).ok()).toBe(true)
+  const result = await send("login", { ...payload, code: "123456" })
+  expect(await result.json()).toEqual({ application: null })
+  expect((await send("dashboard", {})).status()).toBe(403)
 })

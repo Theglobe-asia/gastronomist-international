@@ -97,12 +97,25 @@ export default function Desk({
     }
     const expire = () => {
       if (!document.hidden)
-        refresh().catch(() => location.replace(admin ? "/access" : "/portal"))
+        refresh().catch((e) => {
+          if (e.message === "denied")
+            location.replace(admin ? "/access" : "/portal")
+          else note("unavailable")
+        })
     }
+    const channel =
+      typeof BroadcastChannel !== "undefined"
+        ? new BroadcastChannel("gi-signout")
+        : null
+    if (channel)
+      channel.onmessage = ({ data }) => {
+        if (data === admin) location.replace(admin ? "/access" : "/portal")
+      }
     window.addEventListener("pageshow", check)
     document.addEventListener("visibilitychange", expire)
     const timer = setInterval(expire, 60000)
     return () => {
+      channel?.close()
       clearInterval(timer)
       window.removeEventListener("pageshow", check)
       document.removeEventListener("visibilitychange", expire)
@@ -372,7 +385,10 @@ function Member({
         <>
           <div className="gc-hero">
             <small>{t("Lifetime member", "Бессрочное членство")}</small>
-            <h2>{m.name}</h2>
+            <h2>
+              {t("Welcome, ", "Добро пожаловать, ")}
+              <span>{m.name}</span>!
+            </h2>
             <Link href="/portal/certificate">{l("certificate")} ↗︎</Link>
           </div>
           <div className="gc-grid">

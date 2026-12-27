@@ -7,7 +7,11 @@ import "./club.css"
 export type Row = Record<string, any>
 export type Run = (op: string, p?: Row) => Promise<boolean>
 export const seal = "/images/Golden Gastronomist International Seal.png"
-export const img = (id: string) => "/api/club?image=" + id
+const adminArea = () =>
+  typeof window !== "undefined" &&
+  /^\/(admin|access)(\/|$)/.test(location.pathname)
+export const img = (id: string) =>
+  "/api/club?image=" + id + (adminArea() ? "&area=admin" : "")
 export const fields: Record<string, [string, string]> = {
   title: ["Title", "Название"],
   position: ["Professional title", "Должность"],
@@ -51,7 +55,14 @@ export const fields: Record<string, [string, string]> = {
   help: ["Help & support", "Помощь и поддержка"],
   applications: ["Applications", "Заявки"],
   members: ["Members", "Участники"],
-  claims: ["Activation requests", "Запросы активации"],
+  claims: ["Activations", "Активации"],
+  linked: ["Activated", "Активировано"],
+  issued: ["Issued", "Выдано"],
+  unlinked: ["Not activated", "Не активировано"],
+  membership: [
+    "Check your membership code. Only active certificates can sign in.",
+    "Проверьте номер участника. Вход возможен только по действующему сертификату.",
+  ],
   certificates: ["Certificates", "Сертификаты"],
   moderation: ["Moderation", "Модерация"],
   composer: ["Announcements", "Объявления"],
@@ -160,7 +171,10 @@ export function Languages() {
   )
 }
 export async function call(op: string, p: Row = {}, file?: File) {
-  const res = await fetch("/api/club", {
+  const url = new URL("/api/club", location.origin)
+  if (adminArea()) url.searchParams.set("area", "admin")
+  if (op === "logout") url.searchParams.set("logout", "1")
+  const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": file?.type || "application/json" },
     body: file || JSON.stringify({ op, p }),
@@ -177,7 +191,15 @@ export function Logout() {
     <button
       onClick={() =>
         call("logout")
-          .then(() => location.replace("/portal"))
+          .then(() => {
+            const admin = adminArea()
+            if (typeof BroadcastChannel !== "undefined") {
+              const channel = new BroadcastChannel("gi-signout")
+              channel.postMessage(admin)
+              channel.close()
+            }
+            location.replace(admin ? "/access" : "/portal")
+          })
           .catch(() => set(true))
       }
     >
