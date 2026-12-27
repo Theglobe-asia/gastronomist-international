@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 
 import { z } from "zod"
-import sharp from "sharp"
+import { compressPhoto } from "@/lib/photo-compression"
 import {
   auth,
   current,
@@ -74,30 +74,14 @@ export async function POST(req: Request) {
       if (raw.length > 4000000) throw new Failure("invalid")
       let image: Buffer
       try {
-        const src = sharp(raw, { limitInputPixels: 24000000, failOn: "error" })
-        const meta = await src.metadata()
-        if (
-          !["png", "jpeg", "webp"].includes(meta.format || "") ||
-          (meta.pages || 1) > 1
-        )
-          throw Error()
-        image = await src
-          .rotate()
-          .resize({
-            width: 1600,
-            height: 1600,
-            fit: "inside",
-            withoutEnlargement: true,
-          })
-          .webp({ quality: 84 })
-          .toBuffer()
-        if (image.length > 900000) throw Error()
+        image = await compressPhoto(raw)
       } catch {
         throw new Failure("invalid")
       }
-      return reply(
-        await rpc("media", { image: image.toString("base64") }, user),
-      )
+      const id = await rpc("media", { image: image.toString("base64") }, user)
+      const response = reply(id)
+      response.headers.set("X-Photo-Bytes", String(image.length))
+      return response
     }
     if (size > 120000 || !type.startsWith("application/json"))
       throw new Failure("invalid")

@@ -6,7 +6,6 @@ import {
   HiOutlineArchiveBox,
   HiOutlineArrowDownTray,
   HiOutlineArrowTopRightOnSquare,
-  HiOutlineArrowUpTray,
   HiOutlineBookOpen,
   HiOutlineBriefcase,
   HiOutlineCamera,
@@ -23,7 +22,6 @@ import {
   HiOutlinePlus,
   HiOutlineScale,
   HiOutlineSwatch,
-  HiOutlineTrash,
   HiOutlineUserCircle,
   HiOutlineUsers,
   HiOutlineXMark,
@@ -36,10 +34,10 @@ import {
   started,
   validQuantity,
 } from "@/lib/recipe-ingredients"
+import { PhotoGallery } from "./PhotoGallery"
 import "./studio.css"
 import {
   Blank,
-  call,
   img,
   match,
   Modal,
@@ -183,7 +181,12 @@ export function Article({
         )}
         <div className="gc-grid">
           {d.photos?.slice(is ? 2 : 1).map((id: string, i: number) => (
-            <img key={id} src={img(id)} alt={d.title + " · " + (i + 1)} />
+            <img
+              key={id}
+              loading="lazy"
+              src={img(id)}
+              alt={d.title + " · " + (i + 1)}
+            />
           ))}
         </div>
         {is &&
@@ -225,7 +228,7 @@ export function Studio({ db, kind, run }: { db: Row; kind: string; run: Run }) {
   const [archive, confirmArchive] = useState<Row | null>(null)
   const [upload, loading] = useState(false)
   const [problem, error] = useState("")
-  const [fresh, add] = useState<string[]>([])
+  const [fresh, add] = useState<{ id: string; bytes: number }[]>([])
   const data = edit?.data || {}
   const photos: string[] = data.photos || []
   const change = (k: string, v: unknown) => {
@@ -301,26 +304,6 @@ export function Studio({ db, kind, run }: { db: Row; kind: string; run: Run }) {
     )
       set(null)
   }
-  async function photo(file?: File) {
-    if (!file) return
-    loading(true)
-    error("")
-    try {
-      if (
-        file.size > 4000000 ||
-        !["image/jpeg", "image/png", "image/webp"].includes(file.type)
-      )
-        throw Error("invalid")
-      const id = await call("media", {}, file)
-      add((a) => [id, ...a])
-      change("photos", [...photos, id])
-    } catch (e) {
-      error(l((e as Error).message))
-    } finally {
-      loading(false)
-    }
-  }
-
   const viewer = preview && (
     <Modal close={() => show(null)} title={t("Preview", "Просмотр")}>
       <Article work={{ ...preview, owner: db.member.id }} recipes={db.works} />
@@ -446,6 +429,7 @@ export function Studio({ db, kind, run }: { db: Row; kind: string; run: Run }) {
                               visibility: "private",
                               data: {
                                 ...w.data,
+                                photos: [],
                                 title: w.data.title.slice(0, 176) + " · 2",
                               },
                             })
@@ -563,7 +547,7 @@ export function Studio({ db, kind, run }: { db: Row; kind: string; run: Run }) {
           <VisibilityIcon value={edit.visibility} />
           {l(edit.visibility)}
         </span>
-        <button onClick={() => show(edit)}>
+        <button disabled={upload} onClick={() => show(edit)}>
           <HiOutlineEye />
           {t("Preview", "Просмотр")}
         </button>
@@ -632,79 +616,24 @@ export function Studio({ db, kind, run }: { db: Row; kind: string; run: Run }) {
         <Panel
           expanded
           icon={HiOutlineCamera}
-          title={t("Photography", "Фотографии") + " · " + photos.length + "/10"}
+          title={
+            (is
+              ? t("Portfolio photos", "Фото портфолио")
+              : t("Recipe photos", "Фотографии рецепта")) +
+            " · " +
+            photos.length
+          }
         >
-          <div className="gs-photo-info">
-            <label className="gs-upload">
-              <HiOutlineArrowUpTray />
-              {t("Upload", "Загрузить")}
-              <input
-                aria-label={t("Upload", "Загрузить")}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={photos.length >= 10}
-                onChange={(e) => {
-                  photo(e.target.files?.[0])
-                  e.target.value = ""
-                }}
-              />
-            </label>
-            <p>
-              {is
-                ? t(
-                    "1 · Cover   2 · Portrait   3–10 · Gallery",
-                    "1 · Обложка   2 · Портрет   3–10 · Галерея",
-                  )
-                : t("First photo is the cover.", "Первое фото — обложка.")}
-              <br />
-              PNG / JPEG / WebP · 4 MB
-            </p>
-          </div>
-          <div className="gc-media">
-            {Array.from(
-              new Set<string>([...photos, ...fresh, ...db.media]),
-            ).map((id) => (
-              <div key={id}>
-                <button
-                  aria-pressed={photos.includes(id)}
-                  disabled={photos.length >= 10 && !photos.includes(id)}
-                  onClick={() =>
-                    change(
-                      "photos",
-                      photos.includes(id)
-                        ? photos.filter((x) => x !== id)
-                        : [...photos, id],
-                    )
-                  }
-                >
-                  <img
-                    loading="lazy"
-                    alt={t("Select photo", "Выбрать фото")}
-                    src={img(id)}
-                  />
-                  {photos.includes(id) ? (
-                    <span>{photos.indexOf(id) + 1}</span>
-                  ) : (
-                    <HiOutlinePlus />
-                  )}
-                </button>
-                {!photos.includes(id) && (
-                  <button
-                    aria-label={t(
-                      "Delete unused image",
-                      "Удалить свободное фото",
-                    )}
-                    onClick={async () => {
-                      if (await run("deleteMedia", { id }))
-                        add((list) => list.filter((x) => x !== id))
-                    }}
-                  >
-                    <HiOutlineTrash />
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
+          <PhotoGallery
+            db={db}
+            run={run}
+            photos={photos}
+            setPhotos={(ids) => change("photos", ids)}
+            profile={is}
+            loading={loading}
+            fresh={fresh}
+            setFresh={add}
+          />
         </Panel>
         {is && (
           <>

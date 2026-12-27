@@ -364,29 +364,6 @@
   opacity: 0.5;
   cursor: default;
 }
-.gc .gs-studio .gc-media:not(:empty) {
-  margin-top: 18px;
-  gap: 12px;
-}
-.gc .gs-studio .gc-media button:first-child {
-  display: grid;
-  gap: 5px;
-  padding: 5px;
-}
-.gc .gs-studio .gc-media button + button {
-  width: 100%;
-  border: 0;
-}
-.gc .gs-studio .gc-media button img {
-  border-radius: 9px;
-  width: 78px;
-  height: 78px;
-}
-.gc .gs-studio .gc-media button span {
-  height: 21px;
-  line-height: 21px;
-  font-variant-numeric: tabular-nums;
-}
 .gc .gs-save {
   position: sticky;
   bottom: 12px;
@@ -586,16 +563,6 @@
   .gc .gs-edit > fieldset > * {
     grid-column: 1/-1;
   }
-  .gc-desk[data-member="recipe"]
-    .gs-edit
-    > fieldset
-    > .gs-panel:has(.gs-photo-info),
-  .gc-desk[data-member="recipe"]
-    .gs-edit
-    > fieldset
-    > .gs-panel:has(select):last-of-type {
-    grid-column: span 1;
-  }
   .gc .gs-panel:first-child .gs-fields {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -755,5 +722,107 @@
   }
   .gc.gc-desk .gs-studio .gs-unit select {
     padding-inline: 5px;
+  }
+}
+
+/* Each editor renders its own ordered gallery. */
+.gc .gs-studio .gp-photos .gp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 145px), 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.gc .gp-photo {
+  overflow: hidden;
+  border: 1px solid var(--gs-hairline);
+  border-radius: 15px;
+  background: #fff;
+}
+.gc .gs-studio .gp-photo img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 0;
+}
+.gc .gp-photo strong {
+  display: block;
+  text-align: center;
+  padding-top: 8px;
+  font-size: 13px;
+  color: var(--gs-gold);
+}
+.gc .gp-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gc .gs-studio .gp-photo .gp-row button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+}
+.gc .gp-photo .gp-row button:last-child {
+  color: #9c4635;
+}
+.gc .gp-photo .gp-row svg {
+  width: 18px;
+  height: 18px;
+}
+.gc .gp-storage {
+  margin-top: 18px;
+  padding: 14px 16px;
+  background: var(--gs-wash);
+  font-size: 12px;
+  border-radius: 13px;
+  color: #655536;
+}
+.gc .gp-storage div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.gc .gp-storage progress {
+  width: 100%;
+  height: 6px;
+  display: block;
+  margin-top: 9px;
+  accent-color: #a87824;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.gc .gp-storage progress::-webkit-progress-bar {
+  background: #eee4ce;
+}
+.gc .gp-storage progress::-webkit-progress-value {
+  background: linear-gradient(100deg, #bd8c38, #e5b352);
+}
+.gc .gp-undo,
+.gc .gp-unused {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.gc .gp-unused summary {
+  color: var(--gs-gold);
+  font-weight: 600;
+  padding-inline: 0;
+}
+
+/* Keep touch controls reachable without turning each photo into a full screen. */
+@container studio (max-width: 460px) {
+  .gc .gs-studio .gp-photos .gp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .gc .gs-studio .gp-photo .gp-row button {
+    min-width: 0;
+    width: 33.3333%;
+    padding: 0;
   }
 }

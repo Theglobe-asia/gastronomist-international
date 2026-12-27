@@ -20,7 +20,7 @@ insert into public.certificates(holder_name,serial_number,certificate_type,issue
 for (const [mail, uid] of Object.entries(ids))
   await db.query("insert into auth.users values($1,$2,now())", [uid, mail])
 await db.exec(readFileSync("database/01-install.sql", "utf8"))
-for (const file of ["04-fixed-owner", "05-member-access"])
+for (const file of ["04-fixed-owner", "05-member-access", "06-photo-storage"])
   await db.exec(readFileSync("database/" + file + ".sql", "utf8"))
 await db.exec(
   "grant select,insert,delete on auth.sessions to service_role; grant usage on schema auth to service_role",

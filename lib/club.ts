@@ -35,7 +35,10 @@ const url = z
 const article = z.object({
   title: text(),
   story: long,
-  photos: z.array(uuid).max(10).default([]),
+  photos: z
+    .array(uuid.toLowerCase())
+    .refine((ids) => new Set(ids).size === ids.length)
+    .default([]),
   specialties: short,
   experience: long,
   awards: long,
