@@ -1,35 +1,62 @@
 "use client"
-
-import { useEffect } from "react"
-
+import { useEffect, useState } from "react"
+import { usePathname } from "next/navigation"
+import { useLanguage } from "./LanguageProvider"
 export default function PwaRegister() {
+  const { language } = useLanguage()
+  const path = usePathname()
+  const [update, setUpdate] = useState<ServiceWorker | null>(null)
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return
-
-    const resetAndRegister = async () => {
-      try {
-        // 1️⃣ Unregister all existing service workers
-        const registrations = await navigator.serviceWorker.getRegistrations()
-        await Promise.all(registrations.map((r) => r.unregister()))
-
-        // 2️⃣ Clear all cache storage (critical for stale images)
-        if ("caches" in window) {
-          const keys = await caches.keys()
-          await Promise.all(keys.map((k) => caches.delete(k)))
-        }
-
-        // 3️⃣ Register fresh service worker
-        await navigator.serviceWorker.register("/sw.js", {
-          updateViaCache: "none",
-        })
-      } catch {
-        // silent by design
-      }
+    let reload = false
+    const changed = () => {
+      if (reload) location.reload()
     }
-
-    window.addEventListener("load", resetAndRegister)
-    return () => window.removeEventListener("load", resetAndRegister)
+    navigator.serviceWorker.addEventListener("controllerchange", changed)
+    navigator.serviceWorker
+      .register("/sw.js", { updateViaCache: "none" })
+      .then((reg) => {
+        if (reg.waiting) setUpdate(reg.waiting)
+        reg.onupdatefound = () => {
+          const worker = reg.installing
+          if (worker)
+            worker.onstatechange = () => {
+              if (
+                worker.state === "installed" &&
+                navigator.serviceWorker.controller
+              )
+                setUpdate(worker)
+            }
+        }
+      })
+      .catch(() => {})
+    const apply = () => {
+      reload = true
+    }
+    window.addEventListener("gi-update", apply)
+    return () => {
+      window.removeEventListener("gi-update", apply)
+      navigator.serviceWorker.removeEventListener("controllerchange", changed)
+    }
   }, [])
-
-  return null
+  if (!update || !path.startsWith("/portal")) return null
+  return (
+    <button
+      style={{
+        position: "fixed",
+        zIndex: 99,
+        inset: "auto 1rem 5rem auto",
+        background: "#f7d798",
+        color: "#161512",
+        padding: "1rem",
+        borderRadius: "1rem",
+      }}
+      onClick={() => {
+        window.dispatchEvent(new Event("gi-update"))
+        update.postMessage("activate")
+      }}
+    >
+      {language === "ru" ? "Обновить приложение" : "Update application"}
+    </button>
+  )
 }

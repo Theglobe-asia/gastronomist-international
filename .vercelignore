@@ -1,0 +1,9 @@
+*.zip
+*.lnk
+test-results/
+playwright-report/
+node_modules/
+.next/
+.env*
+tests/
+database/

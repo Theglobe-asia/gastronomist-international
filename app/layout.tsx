@@ -1,11 +1,8 @@
 import "./globals.css"
 import type { Metadata, Viewport } from "next"
-import Header from "@/components/Header"
-import Footer from "@/components/Footer"
-import ContactWidget from "@/components/ContactWidget"
-import BuyMeCoffee from "@/components/BuyMeCoffee"
+import Frame from "@/components/club/Frame"
 import LanguageProvider from "@/components/LanguageProvider"
-// import PwaRegister from "@/components/PwaRegister"
+import PwaRegister from "@/components/PwaRegister"
 
 const SITE_URL = "https://www.gastronomistinternational.com"
 
@@ -21,7 +18,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [{ url: "/logo.png" }],
     shortcut: [{ url: "/logo.png" }],
-    apple: [{ url: "/logo.png" }],
+    apple: [{ url: "/portal/icon-180.png" }],
   },
 
   appleWebApp: {
@@ -64,36 +61,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#050505] text-neutral-100">
         <LanguageProvider>
-          <script
-            dangerouslySetInnerHTML={{
-              __html: `
-(function () {
-  try {
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function (regs) {
-        return Promise.all(regs.map(function (r) { return r.unregister(); }));
-      }).catch(function(){});
-    }
-    if ("caches" in window) {
-      caches.keys().then(function (keys) {
-        return Promise.all(keys.map(function (k) { return caches.delete(k); }));
-      }).catch(function(){});
-    }
-  } catch (e) {}
-})();
-`,
-            }}
-          />
-
-          <Header>
-            {children}
-            <Footer />
-          </Header>
-          <ContactWidget />
-
-          <BuyMeCoffee />
-
-          {/* <PwaRegister /> */}
+          <Frame>{children}</Frame>
+          <PwaRegister />
         </LanguageProvider>
       </body>
     </html>

@@ -9,9 +9,7 @@ const SITE_URL = "https://www.gastronomistinternational.com"
 const SITE_NAME = "Gastronomist International"
 
 type BlogArticlePageProps = {
-  params: {
-    slug: string
-  }
+  params: Promise<{ slug: string }>
 }
 
 type EditorialLanguage = "en" | "ru"
@@ -293,9 +291,10 @@ export function generateStaticParams() {
   }))
 }
 
-export function generateMetadata({ params }: BlogArticlePageProps): Metadata {
+export async function generateMetadata({ params }: BlogArticlePageProps): Promise<Metadata> {
+  const { slug } = await params
   const posts = getSortedPosts("en")
-  const post = posts.find((item) => item.slug === params.slug)
+  const post = posts.find((item) => item.slug === slug)
 
   if (!post) {
     return {
@@ -341,17 +340,18 @@ export function generateMetadata({ params }: BlogArticlePageProps): Metadata {
   }
 }
 
-export default function BlogArticlePage({ params }: BlogArticlePageProps) {
+export default async function BlogArticlePage({ params }: BlogArticlePageProps) {
+  const { slug } = await params
   const englishPosts = getSortedPosts("en")
   const russianPosts = getSortedPosts("ru")
-  const post = englishPosts.find((item) => item.slug === params.slug)
+  const post = englishPosts.find((item) => item.slug === slug)
 
   if (!post) {
     notFound()
   }
 
   const localizedPost =
-    russianPosts.find((item) => item.slug === params.slug) || post
+    russianPosts.find((item) => item.slug === slug) || post
 
   const relatedPosts = englishPosts
     .filter((item) => item.slug !== post.slug)

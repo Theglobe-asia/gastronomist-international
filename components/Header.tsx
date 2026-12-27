@@ -43,6 +43,7 @@ export default function Header({ children }: { children: ReactNode }) {
       { href: "/#recognition", label: ru ? "Признание" : "Recognition" },
     ] },
     { id: "shop", label: t("nav.shop"), icon: HiOutlineShoppingBag, href: "/shop" },
+    { id: "portal", label: ru ? "Кабинет участника" : "Member Portal", icon: HiOutlineArrowRightOnRectangle, href: "/portal" },
     { id: "verify", label: ru ? "Проверка сертификата" : "Verify certificate", icon: HiOutlineShieldCheck, href: "/#certificate-verifier" },
   ]
 

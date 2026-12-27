@@ -3,6 +3,7 @@
 
 
 import Link from "next/link"
+import { useParams } from "next/navigation"
 
 import { useMemo } from "react"
 
@@ -22,15 +23,7 @@ import {
 
 
 
-type EditorialArticlePageProps = {
 
-  params: {
-
-    slug: string
-
-  }
-
-}
 
 
 
@@ -172,12 +165,8 @@ const ART_CULTURE_SECTION_TITLE: Record<
 
 
 
-export default function EditorialArticlePage({
-
-  params,
-
-}: EditorialArticlePageProps) {
-
+export default function EditorialArticlePage() {
+  const params = useParams<{ slug: string }>()
   const { language } = useLanguage()
 
   const editorialLanguage = language as EditorialMagazineLanguage

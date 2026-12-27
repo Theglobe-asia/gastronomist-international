@@ -1,66 +1,41 @@
-/* Minimal PWA service worker (safe, cache-first for static, network-first for pages) */
-
-const CACHE_NAME = "gi-pwa-v1"
-const STATIC_ASSETS = [
-  "/",
-  "/logo.png",
-  "/manifest.webmanifest",
+const CACHE = "gi-shell-2"
+const ASSETS = [
+  "/portal/offline.html",
+  "/portal/icon-192.png",
+  "/portal/icon-512.png",
 ]
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).then(() => self.skipWaiting())
-  )
+self.addEventListener("install", (event) =>
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS))),
+)
+self.addEventListener("message", (e) => {
+  if (e.data === "activate") self.skipWaiting()
 })
-
-self.addEventListener("activate", (event) => {
+self.addEventListener("activate", (event) =>
   event.waitUntil(
     (async () => {
-      const keys = await caches.keys()
-      await Promise.all(keys.map((k) => (k === CACHE_NAME ? null : caches.delete(k))))
+      for (const key of await caches.keys())
+        if (
+          key === "gi-pwa-v1" ||
+          (key.startsWith("gi-shell-") && key !== CACHE)
+        )
+          await caches.delete(key)
       await self.clients.claim()
-    })()
-  )
-})
-
-// Network-first for navigations, cache-first for assets
+    })(),
+  ),
+)
 self.addEventListener("fetch", (event) => {
-  const req = event.request
-  const url = new URL(req.url)
-
-  // Only handle same-origin
-  if (url.origin !== self.location.origin) return
-
-  // Navigations: network-first, fallback to cache
-  if (req.mode === "navigate") {
+  const r = event.request,
+    u = new URL(r.url)
+  if (u.origin !== location.origin || r.method !== "GET") return
+  if (ASSETS.includes(u.pathname) && !u.search)
     event.respondWith(
-      (async () => {
-        try {
-          const fresh = await fetch(req)
-          const cache = await caches.open(CACHE_NAME)
-          cache.put("/", fresh.clone())
-          return fresh
-        } catch {
-          const cached = await caches.match("/")
-          return cached || new Response("Offline", { status: 200 })
-        }
-      })()
+      caches.open(CACHE).then(async (c) => (await c.match(r)) || fetch(r)),
     )
-    return
-  }
-
-  // Static assets: cache-first, fallback to network
-  event.respondWith(
-    (async () => {
-      const cached = await caches.match(req)
-      if (cached) return cached
-      const res = await fetch(req)
-      // Cache only successful GETs
-      if (req.method === "GET" && res.ok) {
-        const cache = await caches.open(CACHE_NAME)
-        cache.put(req, res.clone())
-      }
-      return res
-    })()
-  )
+  else if (r.mode === "navigate" && /^\/portal(\/|$)/.test(u.pathname))
+    event.respondWith(
+      fetch(r).catch(
+        async () =>
+          await (await caches.open(CACHE)).match("/portal/offline.html"),
+      ),
+    )
 })

@@ -1,5 +1,6 @@
 // app/api/verify-certificate/route.ts
 import { NextRequest, NextResponse } from "next/server"
+import { limit } from "@/lib/club"
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin"
 
 type CertificateStatus = "verified" | "expired" | "revoked"
@@ -123,6 +124,10 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    if (process.env.GI_ENABLED === "true") {
+      try { await limit(request, "verify", 10) }
+      catch { return jsonResponse({ok:false,result:"rate_limited",message:"Please try again later."},429) }
+    }
     const supabase = getSupabaseAdmin()
 
     const { data, error } = await supabase
@@ -144,7 +149,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    if (!data) {
+    if (!data || !["verified","expired","revoked"].includes(data.status)) {
       return jsonResponse({
         ok: false,
         result: "not_found",

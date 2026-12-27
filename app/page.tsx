@@ -639,7 +639,7 @@ function LatestEditorialMagazineFeature({ post }: { post: any }) {
 
         <div className="gi-editorial-magazine-actions">
           <a href={editorialHref}>{copy.editorialMagazineRead}</a>
-          <a href="/editorial-magazine">{copy.editorialMagazineExplore}</a>
+          <Link href="/editorial-magazine">{copy.editorialMagazineExplore}</Link>
         </div>
       </div>
 

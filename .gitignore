@@ -5,3 +5,10 @@ node_modules
 .vercel
 cookie.txt
 .env*.local
+
+!.env.example
+test-results/
+playwright-report/
+*.tsbuildinfo
+*.zip
+*.lnk

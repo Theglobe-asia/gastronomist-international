@@ -1,0 +1,380 @@
+{
+  "reference": "1ced376 + uploaded working tree",
+  "baselineSha256": "c55c6e95f1b883cb157716ffed66e8ee6bff8335cbfa31e596805688ff65e1d6",
+  "omissions": [
+    "All unchanged baseline files stay in the checkout. No deletions."
+  ],
+  "files": [
+    {
+      "file": ".env.example",
+      "base": null,
+      "sha256": "7fe61c8d2e4e73b4d33848dcb4105a219e11a301ed0553cac74771762275ca12",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": ".eslintrc.json",
+      "base": null,
+      "sha256": "e89fcd3df76da25ea0f7bcb1e8a6287ad86027467c654ab56bd2686941a0ac6d",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": ".gitignore",
+      "base": "224defb47578731ce93e4f2edb4cc11e46bca5b450f72483da8014f61bc876c0",
+      "sha256": "4e35080b596792e29e079c6d88acbdfefe4cdcb7f7cec599240743d33c250632",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": ".vercelignore",
+      "base": null,
+      "sha256": "d2b965a65f04d36e99ea43a14a91ec768754c7db90449d29d743bb74668b020e",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "README.md",
+      "base": "c123651ff869ef6556c378b5e549bb68cb095bd8a304b880bcbd0c543b79d343",
+      "sha256": "e32c79b8fc74b69926dc27f756cdf3b8ac625062ff92e8df290afc44713a3e8e",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": "VALIDATION.md",
+      "base": null,
+      "sha256": "0f27b401602f9b95bf10573375169784d1583041920a7c6e2d1bcb34dd7bb08d",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "app/access/page.tsx",
+      "base": null,
+      "sha256": "70747668059ad6e0e0810e195313dd0c412c9684bdefffa032f2483e8b0e4023",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "app/admin/[section]/page.tsx",
+      "base": null,
+      "sha256": "80326a4dc9e4871904af77058d6bb74c088f101c34d389dc6c52c6c857c157a5",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "app/admin/page.tsx",
+      "base": null,
+      "sha256": "5c7105c9021dce7f6b903fac222443de88383da5fd17f6bd76ab72d781c428bc",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "app/api/club/route.ts",
+      "base": null,
+      "sha256": "fb8ac2fb991253199746492c6613cbed355dcaf6d0a737a99cfe2d0df0279451",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "app/api/contact/route.ts",
+      "base": "e96e9e13a05287afbb4146311247618c49026d9ebb3c55de4097a32afb78afd5",
+      "sha256": "6fde4e9d537a36559e5c8bce52c02d920a44f156fb8f73a8aff43b5f12256f10",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": "app/api/verify-certificate/route.ts",
+      "base": "4bf626805b635d2e1004e5f72326edc70465368a34ad2d463478f381c759e99e",
+      "sha256": "f798763dfe7cce921f2d04d469263ac73dff1e182494ac330164674c871a9fcd",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": "app/blog/[slug]/page.tsx",
+      "base": "2626292d997fe5e7afdac019f834ce3c28f122b19043cbc1dc717975c637e574",
+      "sha256": "3619323654d887b985f32a891b44c3544552882af0e635789dbb75f3d20a74cc",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": "app/editorial-magazine/[slug]/page.tsx",
+      "base": "b9a9a6b21b1d3483a3c116924e32a2536eeb68ef484a9b4f14b42d02d4630f81",
+      "sha256": "2c972d789768b2e5359cf72341f68dbf4fe12cd5496e320ee6454b4d8fd44180",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": "app/layout.tsx",
+      "base": "694ad71a8ac18e997aefcfd124d1d113ad25f8c8e8040c1c4f35b8791d2ade72",
+      "sha256": "53d8a16ef62cf5c482b7f18a78fb736c6260281c19bda748c4ba551134bf80fd",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": "app/manifest.ts",
+      "base": "cc86f635f99641bbba6f98b622e84bde18885a041526c63a297fc235b92b0830",
+      "sha256": "63fbe18a16d5c4789df5504add5b453b721638ed98ca8703f059c21bf548e30b",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": "app/page.tsx",
+      "base": "b69e4c17136f282a53811c495d575d818e18d598a008de92b7eaebf7179ef14c",
+      "sha256": "faa9896e205d937fb74d3d987bbb91d0233a3e09124eb1d89e0432d9ae9d53d8",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": "app/portal/[section]/page.tsx",
+      "base": null,
+      "sha256": "81489e11d2188e89b5d5dfc450af05ca388bf75df9a520345e509ae9a93422d2",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "app/portal/page.tsx",
+      "base": null,
+      "sha256": "44e77e3064e19ba3da6d67d742c5606bfbce3ca3bb25a78c596b0c690a39ed8b",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "app/showcase/[id]/page.tsx",
+      "base": null,
+      "sha256": "5228889911aae143bcd90ee6147b8c37ebcaef3bc212c888c8184ccb22560244",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "components/Header.tsx",
+      "base": "865f513f6b33de2947d2dffc138cef18bbebc10e077142d0019b9c3c80e21cba",
+      "sha256": "55f532945b384666deb2a32394860caea63ade63dca1b53e1f7fc3fc497baa2c",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": "components/PwaRegister.tsx",
+      "base": "de73a82a7201712a7045339aa7c9303cdb53506ac3739caa2657b4e2473f3e58",
+      "sha256": "78cb9c26b70d3708f9dfc069548576118e116d037938ce34f2cc9bd38c2e90d4",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": "components/club/Admin.tsx",
+      "base": null,
+      "sha256": "9871fd0ac42adb25a25ba3f44a90456ad74a8e128a364fbddda2b87b0001aaaa",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "components/club/Common.tsx",
+      "base": null,
+      "sha256": "28e9665f6d3bc97972da98a97a088aea1d30f6511a7a5c74b1247b710b7874c7",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "components/club/Desk.tsx",
+      "base": null,
+      "sha256": "f09ca77e30687e73fb530bfee03f4304662efacdd832448339df09d87d9ad115",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "components/club/Entry.tsx",
+      "base": null,
+      "sha256": "25c10e1076a571d9fff46b508abb59533f5d0ff197554c5cc0659fb8355a65d3",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "components/club/Frame.tsx",
+      "base": null,
+      "sha256": "fe0266588f6c9e3623f399542906f086b5f29beac5a806877613305e185c07a8",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "components/club/Studio.tsx",
+      "base": null,
+      "sha256": "79a22959dde95fc81939987d3dcddd58bb147757e3c602d3e682ba398e938449",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "components/club/club.css",
+      "base": null,
+      "sha256": "87ce7f2ab6f5af35127db2650467217c72fb9e561495a5f86f9fe352f06a6958",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "database/01-install.sql",
+      "base": null,
+      "sha256": "837d59bbb40a1a81d7ded14dc7424b09370d96cb06d80f5046d36f78e76f6173",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "database/02-owner.sql",
+      "base": null,
+      "sha256": "6fe82ba7302e0a8aa28b5399d77e97a3800244a83baeb7d7dbd3356313e549ed",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "database/03-verify.sql",
+      "base": null,
+      "sha256": "8a56c538f3a079b69add7f2fc1ec66f1f7e77eb07bb9285de8bc5140ea8ae354",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "database/04-fixed-owner.sql",
+      "base": null,
+      "change": "new",
+      "localAddition": false,
+      "sha256": "b36022f3b9c545345b31f81d9651b4e49a3ad4d70e1340242af5c593e2f2f1e0"
+    },
+    {
+      "file": "database/rollback.sql",
+      "base": null,
+      "sha256": "679e792ca17b9b8e5ecc1b9744ba099749611cf82af05c0c3aefbbce030c5f9f",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "docs/operations.md",
+      "base": null,
+      "sha256": "c6ebb0a0726c8343a571c47070a6a308abf2d01c40918fefef5e774c05aa0a9a",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "docs/previous-site-readme.md",
+      "base": null,
+      "sha256": "c123651ff869ef6556c378b5e549bb68cb095bd8a304b880bcbd0c543b79d343",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "lib/club.ts",
+      "base": null,
+      "sha256": "b6d38e6fd84ebae66e578432705cd3b64112ed76d7181245360d2c46a1cdc497",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "next-env.d.ts",
+      "base": "8964d295a9047c3a222af813b7d37deb57b835fd0942d89222e7def0aed136cc",
+      "sha256": "f4e8976c19fc926644d72610bf1058bd6bf52add97e46a02bc0b912a751625c0",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": "next.config.js",
+      "base": "c3808cdd35192694239a68e9abf6644fb481de8719db4f378a89d44322ea3dd8",
+      "sha256": "6d3c94e1a45f41c3db24ac867b3c0ba0537a0657bc003e1303f2796a123fcc8b",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": "package-lock.json",
+      "base": "5ed3313d37e5e603ebc26f596b2f7db14939c864ca7c7c52d38a28ad51443bf5",
+      "sha256": "477a5a2dd0a66605f0dca047f676f8a2946cebb49b8f46116e7937c7db18f8fc",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": "package.json",
+      "base": "898dcfedb640ef34934d234f3d9388dfbcd8c75eba0d844d7d65b6940d71a69e",
+      "sha256": "cccb0169309cbacc57b423208c5d79b828e750e50376a46f616d1393b3cb2e5b",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": "playwright.config.mjs",
+      "base": null,
+      "sha256": "b4b4decb28018aebcfea77efb3753f4caf8d3e0c65fc354383602405cec5f021",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "public/portal/icon-180.png",
+      "base": null,
+      "sha256": "9e9f4a1376dbccf0c184ff68b38a38eb6c695f9771c1b83b47ab085e86cde355",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "public/portal/icon-192.png",
+      "base": null,
+      "sha256": "e1191cf236c4b65d7cc02dc5bb2433e40ef361b39b3f278ed825ee9a14fec480",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "public/portal/icon-512.png",
+      "base": null,
+      "sha256": "6eecbdb4b282a09199e95c08c090a5876e28bc80b695e8f993d9d4893b8648cc",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "public/portal/offline.html",
+      "base": null,
+      "sha256": "77a6efdb8fb29eb164df0d3b0698952bf1248dddb149b3454cbe7a78fbafdf60",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "public/sw.js",
+      "base": "b63dafdad2a28a688cf2f1579fc18a8d433783c4be80775125dce8a0f5f4edf8",
+      "sha256": "8fa99d05d5407bf40c42df3d557a31ea72e2528dcf1a7b7e19257384dcdf440f",
+      "change": "modified",
+      "localAddition": false
+    },
+    {
+      "file": "scripts/integrate.mjs",
+      "base": null,
+      "sha256": "ebf57c4334b896ea4c86562a8d99448bff24c0220acc262cb600cf0a860227c3",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "scripts/stage.mjs",
+      "base": null,
+      "sha256": "176ba4b88a8cb6045609f3f0f9bffa24157706fdbe4b2cd615a0031318ca4ad3",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "tests/fixed-owner.test.mjs",
+      "base": null,
+      "change": "new",
+      "localAddition": false,
+      "sha256": "fdc237fdd7c049b6855e408ca64a281c2e9ab7655864c544b51e7f9819ec2649"
+    },
+    {
+      "file": "tests/portal.spec.mjs",
+      "base": null,
+      "sha256": "e30e17d5f4d3040e4cab3c716f8f888f4eea3cffe6ee8ffe8b6bcfa99f611909",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "tests/registry.test.mjs",
+      "base": null,
+      "sha256": "3be0fdccf9db3144b42725ea5be19130f4cff428517fb301c3d4bb6a179cca9b",
+      "change": "new",
+      "localAddition": false
+    },
+    {
+      "file": "tests/serve.mjs",
+      "base": null,
+      "sha256": "e54e7b3166aca8f6c8a22d7591b7a4745db9b374135c71204ca692d9ed4b0e76",
+      "change": "new",
+      "localAddition": false
+    }
+  ]
+}

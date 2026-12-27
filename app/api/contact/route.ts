@@ -1,3 +1,4 @@
+import { application, checkOrigin, limit, rpc, Failure } from "@/lib/club"
 import { NextRequest, NextResponse } from "next/server"
 import { Resend } from "resend"
 
@@ -8,8 +9,18 @@ const clean = (v?: string) =>
 
 export async function POST(req: NextRequest) {
   try {
+    const enabled=process.env.GI_ENABLED==="true"
+    if(enabled){ checkOrigin(req); await limit(req,"apply",10) }
+    const submitted=application.safeParse(await req.json())
+    if(!submitted.success)return NextResponse.json({error:"invalid"},{status:400})
+    const body=submitted.data
+    if(enabled){
+      const row=await rpc("apply",body)
+      if(!row.created)return NextResponse.json({ok:true})
+    }
     const apiKey = process.env.RESEND_API_KEY
 
+    if (!apiKey && enabled) return NextResponse.json({ok:true})
     if (!apiKey) {
       return NextResponse.json(
         { error: "RESEND_API_KEY is not configured" },
@@ -19,33 +30,33 @@ export async function POST(req: NextRequest) {
 
     const resend = new Resend(apiKey)
 
-    const body = await req.json()
+    const escape=(v?:string)=>clean(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
 
     const FROM =
       clean(process.env.EMAIL_FROM) ||
       "Gastronomist International <onboarding@resend.dev>"
 
-    const countryCode = clean(body.countryCode)
-    const phoneNumber = clean(body.phoneNumber)
+    const countryCode = escape(body.countryCode)
+    const phoneNumber = escape(body.phoneNumber)
     const telephone = [countryCode, phoneNumber].filter(Boolean).join(" ")
 
     const html = `
       <h2>New Membership Application</h2>
 
-      <p><b>Name:</b> ${clean(body.name)}</p>
-      <p><b>Email:</b> ${clean(body.email)}</p>
+      <p><b>Name:</b> ${escape(body.name)}</p>
+      <p><b>Email:</b> ${escape(body.email)}</p>
       <p><b>Country Code:</b> ${countryCode}</p>
       <p><b>Telephone Number:</b> ${phoneNumber}</p>
       <p><b>Telephone:</b> ${telephone}</p>
-      <p><b>Address:</b> ${clean(body.address)}</p>
-      <p><b>Current Position:</b> ${clean(body.currentPosition)}</p>
-      <p><b>Current Company:</b> ${clean(body.currentCompany)}</p>
-      <p><b>Experience:</b> ${clean(body.experience)}</p>
+      <p><b>Address:</b> ${escape(body.address)}</p>
+      <p><b>Current Position:</b> ${escape(body.currentPosition)}</p>
+      <p><b>Current Company:</b> ${escape(body.currentCompany)}</p>
+      <p><b>Experience:</b> ${escape(body.experience)}</p>
 
       <hr />
 
       <p><b>Reason for Membership:</b></p>
-      <p>${clean(body.reason)}</p>
+      <p>${escape(body.reason)}</p>
     `
 
     const { error } = await resend.emails.send({
@@ -53,10 +64,10 @@ export async function POST(req: NextRequest) {
       to: [OWNER_EMAIL],
       subject: "Gastronomist International — Membership Application",
       html,
-      replyTo: clean(body.email),
+      replyTo: body.email,
     })
 
-    if (error) {
+    if (error && !enabled) {
       return NextResponse.json(
         { error: error.message },
         { status: 422 }
@@ -65,7 +76,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true })
   } catch (error) {
-    console.error(error)
+    if(error instanceof Failure) return NextResponse.json({error:error.message},{status:error.message==="limited"?429:400})
 
     return NextResponse.json(
       { error: "Email send failed" },
