@@ -1,0 +1,759 @@
+/* Member portfolio and recipe workspace */
+.gc .gs-studio {
+  --gs-hairline: #e8dfcc;
+  --gs-gold: #805c21;
+  --gs-wash: #fffbf1;
+  --gs-shadow: 0 10px 26px -19px #5538084a;
+  container: studio / inline-size;
+  color: var(--ink);
+}
+.gc .gs-studio svg,
+.gs-article svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+}
+.gc .gs-studio :is(button, .btn) {
+  border-radius: 13px;
+  gap: 8px;
+  padding: 10px 14px;
+  line-height: 1.3;
+}
+.gc .gs-studio :is(button, .btn):not(.gold) {
+  background: #fff;
+  color: #534327;
+  border-color: var(--gs-hairline);
+}
+.gc .gs-studio button[aria-pressed="true"] {
+  background: #ffeab9;
+  border-color: #c2984b;
+  color: #47320f;
+}
+.gc .gs-studio button:disabled {
+  cursor: default;
+  transform: none;
+  opacity: 0.4;
+}
+.gc .gs-studio button:not(.gold):not(:disabled):hover,
+.gc .gs-studio a.btn:hover {
+  background: #fff7e7;
+  border-color: #bc913c;
+}
+.gs-bar,
+.gs-controls,
+.gs-chips,
+.gs-chips span,
+.gs-bar > span,
+.gs-panel summary,
+.gs-move,
+.gs-photo-info,
+.gs-featured,
+.gs-save {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.gc .gs-bar,
+.gc .gs-toolbar {
+  margin-bottom: 18px;
+}
+.gc .gs-bar > span {
+  margin-right: auto;
+  font-size: 14px;
+  color: var(--gs-gold);
+  font-weight: 600;
+}
+.gc .gs-bar button:last-child,
+.gc .gs-controls :is(.btn, button:not(.gold)) {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.gc .gs-bar button:last-child {
+  border-radius: 50%;
+}
+.gc .gs-toolbar input.gc-search {
+  margin: 0;
+  flex: 1 1 220px;
+  padding-inline: 18px;
+}
+.gc .gs-book {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 18px;
+}
+.gc .gs-work,
+.gc .gs-intro,
+.gc .gs-panel {
+  box-shadow: var(--gs-shadow);
+  border: 1px solid var(--gs-hairline);
+  background: #fff;
+  border-radius: 22px;
+}
+.gc .gs-work {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.gc .gs-cover {
+  position: relative;
+  background:
+    linear-gradient(90deg, #fffdf7 12%, #fffaf1d9 42%, transparent 86%),
+    url("/portal/chef-table.webp") right center / auto 100% no-repeat,
+    #fffcf5;
+  min-height: 155px;
+}
+.gc .gs-work .gs-cover {
+  background-position: 50% 50%;
+  background-size: cover;
+  min-height: 0;
+  aspect-ratio: 2.45;
+  width: 100%;
+  max-height: 250px;
+}
+.gc .gs-work .gs-cover[data-profile="true"] {
+  aspect-ratio: 4;
+  min-height: 132px;
+  max-height: 250px;
+  width: 100%;
+}
+.gs-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gs-portrait,
+.gs-emblem {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  box-shadow: 0 4px 19px #54370a1c;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: var(--gs-gold);
+  background: linear-gradient(140deg, #fffaf1, #f7e6c0);
+}
+.gs-portrait {
+  position: absolute;
+  left: 24px;
+  bottom: -40px;
+}
+.gs-portrait img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.gc .gs-studio :is(.gs-emblem, .gs-portrait) > svg {
+  width: 58%;
+  height: 58%;
+  stroke-width: 1.15;
+}
+.gc .gs-emblem {
+  height: 64px;
+  width: 64px;
+  border: 1px solid #dec894;
+}
+.gc .gs-intro {
+  padding: clamp(24px, 4.3vw, 62px);
+  isolation: isolate;
+  overflow: hidden;
+}
+.gc .gs-intro h2 {
+  font-size: clamp(32px, 3.8vw, 56px);
+  max-width: 58%;
+}
+.gc .gs-intro p {
+  max-width: min(52%, 42ch);
+  margin: 8px 0 22px;
+  color: #4a4a44;
+}
+.gc .gs-intro button.gold {
+  min-height: 50px;
+  padding-inline: 20px;
+}
+.gc .gs-work-content {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.gc .gs-profile-list .gs-work-content {
+  padding: 22px 26px 28px;
+}
+.gc .gs-profile-list .gs-chips {
+  padding-left: 104px;
+  min-height: 26px;
+}
+.gc .gs-chips {
+  gap: 6px;
+}
+.gc .gs-chips span {
+  color: #625132;
+  font-size: 12px;
+  font-weight: 550;
+  padding: 5px 10px;
+  background: #faf5e8;
+  border-radius: 30px;
+  line-height: 1.4;
+  gap: 6px;
+}
+.gc .gs-chips span svg {
+  width: 15px;
+  height: 15px;
+}
+.gc .gs-chips span[data-state="live"] {
+  color: #215738;
+  background: #e3f4e9;
+}
+.gc .gs-work h2 {
+  font-size: 29px;
+  margin: 14px 0;
+  line-height: 1.12;
+}
+.gc .gs-profile-list h2 {
+  font-size: clamp(31px, 3.5vw, 48px);
+  margin-bottom: 6px;
+}
+.gc .gs-work p {
+  margin: 4px 0 12px;
+}
+.gc .gs-controls {
+  margin-top: auto;
+  padding-top: 17px;
+  gap: 8px;
+}
+.gc .gs-controls button.gold {
+  padding-inline: 20px;
+}
+.gc .gs-edit {
+  max-width: 1120px;
+  margin-inline: auto;
+}
+.gc .gs-edit > fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 15px;
+  align-items: start;
+}
+.gc .gs-edit > fieldset > * {
+  margin: 0;
+}
+.gc .gs-panel {
+  border-radius: 18px;
+}
+.gc .gs-panel > summary {
+  padding: 17px clamp(15px, 2.2vw, 28px);
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  list-style: none;
+  border-radius: inherit;
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+.gc .gs-panel > summary::-webkit-details-marker {
+  display: none;
+}
+.gc .gs-panel > summary:hover {
+  background: var(--gs-wash);
+}
+.gc .gs-panel > summary svg:first-child {
+  color: var(--gs-gold);
+  padding: 8px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(140deg, #fff9e9, #f8e6bc);
+}
+.gc .gs-panel > summary svg:last-child {
+  margin-left: auto;
+  transition: transform 0.22s;
+  color: #856d44;
+  width: 17px;
+}
+.gc .gs-panel[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.gc .gs-panel > div {
+  padding: 0 clamp(15px, 2.2vw, 28px) 23px;
+}
+.gc .gs-panel p {
+  font-size: 13px;
+  margin: 10px 0 0;
+  line-height: 1.55;
+}
+.gc .gs-fields {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.gc .gs-full,
+.gc .gs-fields label:only-child {
+  grid-column: 1/-1;
+}
+.gc .gs-panel label {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 550;
+  margin: 0;
+  color: #474337;
+}
+.gc.gc-desk .gs-studio :is(input:not([type="checkbox"]), textarea, select) {
+  background: #fffefc;
+  box-shadow: inset 0 1px 3px #7b490305;
+  border: 1px solid #dbd8cc;
+  border-radius: 11px;
+  padding: 11px 13px;
+  margin: 6px 0 0;
+  line-height: 1.4;
+  font-size: 16px;
+  min-height: 46px;
+}
+.gc.gc-desk .gs-studio :is(input, textarea, select):focus-visible {
+  outline: 2px solid #c38c34;
+  outline-offset: 1px;
+  background: white;
+}
+.gc.gc-desk .gs-studio textarea {
+  min-height: 95px;
+  resize: vertical;
+}
+.gc .gs-panel .gc-grid {
+  gap: 16px;
+}
+.gc .gs-photo-info {
+  gap: 14px;
+}
+.gc .gs-photo-info p {
+  margin: 0;
+}
+.gc .gs-studio label.gs-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  gap: 9px;
+  min-height: 58px;
+  padding: 12px 22px;
+  color: var(--gs-gold);
+  border: 1px dashed #c29e58;
+  border-radius: 13px;
+  background: var(--gs-wash);
+  cursor: pointer;
+}
+.gc .gs-studio label.gs-upload:focus-within {
+  outline: 2px solid #bf8b31;
+  outline-offset: 2px;
+}
+.gc.gc-desk .gs-studio .gs-upload input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+  height: 100%;
+}
+.gc .gs-studio .gs-upload:has(input:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+.gc .gs-studio .gc-media:not(:empty) {
+  margin-top: 18px;
+  gap: 12px;
+}
+.gc .gs-studio .gc-media button:first-child {
+  display: grid;
+  gap: 5px;
+  padding: 5px;
+}
+.gc .gs-studio .gc-media button + button {
+  width: 100%;
+  border: 0;
+}
+.gc .gs-studio .gc-media button img {
+  border-radius: 9px;
+  width: 78px;
+  height: 78px;
+}
+.gc .gs-studio .gc-media button span {
+  height: 21px;
+  line-height: 21px;
+  font-variant-numeric: tabular-nums;
+}
+.gc .gs-save {
+  position: sticky;
+  bottom: 12px;
+  z-index: 3;
+  justify-content: flex-end;
+  background: #fffffff5;
+  box-shadow: 0 5px 25px #72532514;
+  border: 1px solid var(--gs-hairline);
+  border-radius: 18px;
+  padding: 10px;
+  backdrop-filter: blur(14px);
+}
+.gc.gc-desk .gs-studio .gs-save button {
+  min-height: 48px;
+  padding-inline: 20px;
+}
+.gc.gc-desk .gs-studio .gs-save button:only-child {
+  margin-left: auto;
+}
+.gc .gs-line {
+  display: grid;
+  grid-template-columns:
+    27px minmax(0, 1fr) minmax(98px, 15%) minmax(122px, 19%)
+    132px;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--gs-hairline);
+}
+.gc .gs-line.gs-labels {
+  color: var(--gs-gold);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  background: var(--gs-wash);
+  border-radius: 8px;
+  padding-block: 9px;
+}
+.gc .gs-labels span:first-child,
+.gs-num {
+  text-align: center;
+}
+.gc .gs-line label > span {
+  display: none;
+}
+.gs-num {
+  font-variant-numeric: tabular-nums;
+  color: #856d44;
+  font-size: 13px;
+}
+.gc.gc-desk .gs-line :is(input:not([type="checkbox"]), select) {
+  margin: 0;
+  padding-inline: 10px;
+}
+.gc.gc-desk .gs-line input[aria-invalid="true"] {
+  border-color: #b85441;
+}
+.gc.gc-desk .gs-amount input {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.gc.gc-desk .gs-amount input:disabled {
+  cursor: default;
+  background: #f6f4ef;
+}
+.gc .gs-move {
+  gap: 0;
+  flex-wrap: nowrap;
+}
+.gc .gs-studio .gs-move button:not(.gold) {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+}
+.gc .gs-studio .gs-move button:disabled {
+  opacity: 0.28;
+}
+.gc .gs-move button svg {
+  width: 18px;
+  height: 18px;
+}
+.gc .gs-studio .gs-move button:last-child {
+  color: #995342;
+}
+.gc .gs-studio button.gs-add {
+  margin-top: 16px;
+  background: var(--gs-wash);
+  color: var(--gs-gold);
+  border-color: #e3cd99;
+}
+.gc .gs-error {
+  grid-column: 1/-1;
+  color: #a63024;
+  font-size: 13px;
+}
+.gc .gs-original {
+  padding: 12px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  background: var(--gs-wash);
+}
+.gc .gs-legacy button,
+.gc .gs-original button {
+  margin-top: 14px;
+}
+.gc .gs-article {
+  container: article / inline-size;
+}
+.gc .gs-article > .gc-banner {
+  margin: 0;
+  border-radius: 0;
+  aspect-ratio: 2.3;
+}
+.gc .gs-article > .gc-banner + div > .gc-face {
+  margin-top: -76px;
+  border: 4px solid white;
+  position: relative;
+}
+.gc .gs-article > div {
+  padding: clamp(16px, 5cqi, 46px);
+}
+.gc .gs-article .gc-grid:not(:empty) {
+  gap: 12px;
+  margin-top: 24px;
+}
+.gc .gs-article .gc-grid img {
+  border-radius: 13px;
+  width: 100%;
+}
+.gc .gs-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block: 20px;
+}
+.gc .gs-metrics span {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 8px;
+  align-items: center;
+}
+.gc .gs-metrics span svg {
+  grid-row: 1 / 3;
+  color: var(--accent);
+}
+.gc .gs-metrics span b {
+  font-weight: 550;
+  font-size: 15px;
+}
+.gc .gi-formula table {
+  table-layout: fixed;
+  width: 100%;
+  font-size: 15px;
+  line-height: 1.45;
+  border-collapse: collapse;
+}
+.gc .gi-formula :is(th, td) {
+  padding: 11px 6px;
+  text-align: left;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 19%, transparent);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.gc .gi-formula :is(th, td):nth-child(2) {
+  text-align: right;
+  width: 25%;
+  font-variant-numeric: tabular-nums;
+}
+.gc .gi-formula :is(th, td):last-child {
+  width: 25%;
+  padding-left: 14px;
+}
+.gc .gi-formula thead th {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+@container article (max-width:380px) {
+  .gc .gi-formula :is(th, td) {
+    font-size: 13px;
+    padding-inline: 3px;
+  }
+  .gc .gi-formula thead th {
+    font-size: 11px;
+  }
+  .gc .gi-formula :is(th, td):last-child {
+    padding-left: 7px;
+  }
+}
+@container studio (min-width:800px) {
+  .gc .gs-edit > fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gc .gs-edit > fieldset > * {
+    grid-column: 1/-1;
+  }
+  .gc-desk[data-member="recipe"]
+    .gs-edit
+    > fieldset
+    > .gs-panel:has(.gs-photo-info),
+  .gc-desk[data-member="recipe"]
+    .gs-edit
+    > fieldset
+    > .gs-panel:has(select):last-of-type {
+    grid-column: span 1;
+  }
+  .gc .gs-panel:first-child .gs-fields {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .gc .gs-panel:first-child .gs-fields > label:not(.gs-full) {
+    grid-column: span 2;
+  }
+  .gc .gs-panel:first-child .gs-fields > label:nth-child(2),
+  .gc .gs-panel:first-child .gs-fields > label:nth-child(3):not(.gs-full) {
+    grid-column: span 3;
+  }
+  .gc-desk[data-member="profile"]
+    .gs-panel:first-child
+    .gs-fields
+    > label.gs-full:first-child {
+    grid-column: span 3;
+  }
+}
+@container studio (max-width:700px) {
+  .gc .gs-panel .gs-fields {
+    grid-template-columns: 1fr;
+  }
+  .gc .gs-panel .gs-line:not(.gs-labels) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr);
+    grid-template-areas: "number buttons" "product product" "amount unit" "error error";
+    gap: 9px 10px;
+    padding: 4px 0 12px;
+  }
+  .gc .gs-line label > span {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12px;
+  }
+  .gc .gs-panel .gs-labels {
+    display: none;
+  }
+  .gc .gs-num {
+    grid-area: number;
+    justify-self: start;
+    padding: 5px 10px;
+    background: var(--gs-wash);
+    border-radius: 8px;
+  }
+  .gc .gs-move {
+    grid-area: buttons;
+    justify-self: end;
+    width: 132px;
+    min-width: 132px;
+  }
+  .gc .gs-product {
+    grid-area: product;
+  }
+  .gc .gs-amount {
+    grid-area: amount;
+  }
+  .gc .gs-unit {
+    grid-area: unit;
+  }
+  .gc .gs-error {
+    grid-area: error;
+  }
+  .gc .gs-studio .gs-add {
+    width: 100%;
+  }
+  .gc.gc-desk .gs-amount input {
+    text-align: left;
+  }
+  .gc .gs-toolbar > * {
+    flex: 1 1 100%;
+  }
+  .gc .gs-intro {
+    padding: 175px 22px 28px;
+    background:
+      linear-gradient(transparent 95px, white 155px),
+      url("/portal/chef-table.webp") center top / auto 156px no-repeat,
+      white;
+  }
+  .gc .gs-intro h2,
+  .gc .gs-intro p {
+    max-width: none;
+  }
+  .gc .gs-intro .gs-emblem {
+    position: absolute;
+    top: 95px;
+  }
+  .gc .gs-profile-list .gs-chips {
+    padding: 32px 0 0;
+  }
+  .gc .gs-work-content,
+  .gc .gs-profile-list .gs-work-content {
+    padding-inline: 18px;
+  }
+  .gc .gs-panel > summary {
+    gap: 9px;
+    font-size: 15px;
+  }
+  .gc .gs-panel > summary svg:first-child {
+    width: 34px;
+    height: 34px;
+    padding: 6px;
+  }
+  .gc.gc-desk .gs-edit .gs-save button {
+    flex: 1;
+  }
+  .gc .gs-edit .gs-save:has(button + button) {
+    flex-direction: column;
+    align-items: stretch;
+    position: static;
+  }
+}
+@media (max-width: 960px) {
+  .gc .gs-save {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  .gc .gs-studio :is(input, select, textarea, summary) {
+    scroll-margin-block: 110px 170px;
+  }
+}
+
+.gc .gs-save:has(button:only-child) {
+  width: fit-content;
+  max-width: 100%;
+  justify-self: end;
+  padding: 5px;
+}
+.gc .gs-original p {
+  white-space: pre-wrap;
+}
+.gc .gs-article :is(th, td),
+.gc .gs-work h2,
+.gc .gs-article h2 {
+  overflow-wrap: anywhere;
+}
+.gc .gs-labels span:nth-child(3) {
+  text-align: right;
+  padding-right: 10px;
+}
+.gc .gs-labels span:last-child {
+  padding-left: 10px;
+}
+.gc .gs-studio :is(input, textarea, select, summary) {
+  scroll-margin-block: 100px 175px;
+}
+@container studio (max-width:460px) {
+  .gc .gs-controls:has(.btn) button.gold,
+  .gc .gs-book .gs-controls button.gold {
+    flex-basis: 100%;
+  }
+  .gc .gs-controls:has(.btn),
+  .gc .gs-book .gs-controls {
+    justify-content: space-evenly;
+  }
+  .gc .gs-bar {
+    gap: 6px;
+  }
+  .gc .gs-bar button:not(:last-child) {
+    padding-inline: 9px;
+  }
+  .gc.gc-desk .gs-studio .gs-unit select {
+    padding-inline: 5px;
+  }
+}

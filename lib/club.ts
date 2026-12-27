@@ -3,6 +3,14 @@ import { createHash } from "node:crypto"
 import { getSupabaseAdmin } from "./supabaseAdmin"
 import { names, sessionCookies, type Grant } from "./portal-cookies"
 import { z } from "zod"
+import {
+  complete,
+  maxIngredients,
+  started,
+  unitKeys,
+  unmeasured,
+  validQuantity,
+} from "./recipe-ingredients"
 
 export class Failure extends Error {}
 
@@ -39,7 +47,29 @@ const article = z.object({
   featured: z.array(uuid).max(6).default([]),
   cuisine: short,
   category: short,
-  ingredients: long,
+  // Existing text recipes are still supported. New recipes use typed rows.
+  ingredients: z
+    .union([
+      z.string().trim().max(5000),
+      z
+        .array(
+          z
+            .object({
+              name: z.string().trim().max(500),
+              quantity: z.string().trim().max(24),
+              unit: z.union([z.enum(unitKeys), z.literal("")]),
+            })
+            .strict()
+            .refine(
+              (r) =>
+                !r.quantity ||
+                (!unmeasured(r.unit) && validQuantity(r.quantity)),
+            ),
+        )
+        .max(maxIngredients)
+        .transform((rows) => rows.filter(started)),
+    ])
+    .default(""),
   yield: short,
   prep: short,
   cook: short,
@@ -84,7 +114,13 @@ export const inputs: Record<string, z.ZodTypeAny> = {
       (x) =>
         x.kind !== "recipe" ||
         x.stage !== "review" ||
-        !!(x.data.ingredients && x.data.steps && x.data.allergens),
+        !!(
+          x.data.steps &&
+          x.data.allergens &&
+          (typeof x.data.ingredients === "string"
+            ? x.data.ingredients
+            : x.data.ingredients.length && x.data.ingredients.every(complete))
+        ),
     ),
   report: z.object(why),
   deleteMedia: z.object(id),
