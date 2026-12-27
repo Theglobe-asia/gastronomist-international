@@ -3,6 +3,19 @@
 import Link from "next/link"
 import { useEffect, useState, useCallback } from "react"
 import {
+  HiOutlineHome,
+  HiOutlineBriefcase,
+  HiOutlineBookOpen,
+  HiOutlineUserGroup,
+  HiOutlineRectangleStack,
+  HiOutlineNewspaper,
+  HiOutlineGlobeAlt,
+  HiOutlineChatBubbleLeftRight,
+  HiOutlineIdentification,
+  HiOutlineAdjustmentsHorizontal,
+  HiOutlineQuestionMarkCircle,
+  HiOutlineEllipsisHorizontal,
+  HiOutlineArrowUpRight,
   HiOutlineBars3,
   HiOutlineXMark,
   HiOutlineChevronRight,
@@ -29,6 +42,26 @@ import {
 } from "./Common"
 import { Article, Studio } from "./Studio"
 import Admin from "./Admin"
+
+const memberIcons: Record<string, typeof HiOutlineHome> = {
+  home: HiOutlineHome,
+  profile: HiOutlineBriefcase,
+  recipe: HiOutlineBookOpen,
+  directory: HiOutlineUserGroup,
+  library: HiOutlineRectangleStack,
+  news: HiOutlineNewspaper,
+  channel: HiOutlineGlobeAlt,
+  inbox: HiOutlineChatBubbleLeftRight,
+  alerts: HiOutlineBell,
+  certificate: HiOutlineIdentification,
+  prefs: HiOutlineAdjustmentsHorizontal,
+  help: HiOutlineQuestionMarkCircle,
+  more: HiOutlineEllipsisHorizontal,
+}
+function MemberIcon({ name }: { name: string }) {
+  const Icon = memberIcons[name]
+  return Icon ? <Icon className="gc-section-icon" aria-hidden="true" /> : null
+}
 
 const memberGroups = [
   ["home", "profile", "recipe", "directory"],
@@ -181,6 +214,7 @@ export default function Desk({
               aria-current={k === section ? "page" : undefined}
               onClick={() => open(false)}
             >
+              {!admin && <MemberIcon name={k} />}
               {l(k)}
               {((k === "alerts" && unread > 0) ||
                 (k === "inbox" && chats > 0)) && (
@@ -195,7 +229,10 @@ export default function Desk({
     </>
   )
   return (
-    <div className={"gc gc-desk" + (slim ? " gc-slim" : "")}>
+    <div
+      className={"gc gc-desk" + (slim ? " gc-slim" : "")}
+      data-member={admin ? undefined : section}
+    >
       <aside>
         <Stamp />
         {!slim && <nav>{nav}</nav>}
@@ -295,11 +332,19 @@ export default function Desk({
           ? ["home", "claims", "inbox"]
           : ["home", "recipe", "inbox"]
         ).map((k) => (
-          <Link key={k} href={link(k)}>
+          <Link
+            key={k}
+            href={link(k)}
+            aria-current={!admin && k === section ? "page" : undefined}
+          >
+            {!admin && <MemberIcon name={k} />}
             {l(k)}
           </Link>
         ))}
-        <button onClick={() => open(true)}>{t("More", "Ещё")}</button>
+        <button onClick={() => open(true)}>
+          {!admin && <MemberIcon name="more" />}
+          {t("More", "Ещё")}
+        </button>
       </footer>
     </div>
   )
@@ -383,15 +428,24 @@ function Member({
     <>
       {section === "home" && (
         <>
-          <div className="gc-hero">
+          <div className="gc-hero gc-member-pass">
+            <img
+              className="gc-pass-seal"
+              width={84}
+              height={82}
+              src="/portal/member-seal.webp"
+              alt=""
+            />
             <small>{t("Lifetime member", "Бессрочное членство")}</small>
             <h2>
               {t("Welcome, ", "Добро пожаловать, ")}
               <span>{m.name}</span>!
             </h2>
-            <Link href="/portal/certificate">{l("certificate")} ↗︎</Link>
+            <Link href="/portal/certificate">
+              {l("certificate")} <HiOutlineArrowUpRight aria-hidden="true" />
+            </Link>
           </div>
-          <div className="gc-grid">
+          <div className="gc-grid gc-actions">
             {[
               ["alerts", unread],
               ["inbox", chats],
@@ -401,8 +455,9 @@ function Member({
               ],
             ].map(([k, n]) => (
               <Link key={k} href={"/portal/" + k} className="gc-stat">
+                <MemberIcon name={String(k)} />
                 <b>{Number(n).toLocaleString(language)}</b>
-                {l(k)} ↗︎
+                <span>{l(k)}</span>
               </Link>
             ))}
           </div>
@@ -423,7 +478,7 @@ function Member({
             <h2>{t("From the editors", "От редакции")}</h2>
             <Link href="/portal/library">{l("library")} →</Link>
           </div>
-          <div className="gc-grid">
+          <div className="gc-grid gc-stories">
             {storiesList.slice(0, 3).map((x) => (
               <a className="gc-card" href={x.url} key={x.url}>
                 <img src={x.banner} alt="" />
@@ -584,7 +639,7 @@ function Member({
         <section className="gc-certificate">
           <img
             width="135"
-            src="/portal/icon-192.png"
+            src="/portal/member-seal.webp"
             alt="Gastronomist International"
           />
           <small>{t("Lifetime membership", "Бессрочное членство")}</small>

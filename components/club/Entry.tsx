@@ -1,4 +1,6 @@
 "use client"
+import Image from "next/image"
+import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import {
   HiOutlineArrowRight,
@@ -7,6 +9,45 @@ import {
   HiOutlineLockClosed,
 } from "react-icons/hi2"
 import { Row, Languages, Logout, Install, Stamp, call, useCopy } from "./Common"
+
+function MemberMasthead() {
+  return (
+    <Link
+      className="gc-masthead"
+      href="/"
+      aria-label="Gastronomist International"
+    >
+      <span className="gc-plate">
+        <Image
+          priority
+          unoptimized
+          src="/portal/member-seal.webp"
+          alt=""
+          width={1267}
+          height={1241}
+        />
+      </span>
+      <span className="gc-wordmark">
+        Gastronomist
+        <br />
+        International App
+      </span>
+    </Link>
+  )
+}
+
+function World() {
+  return (
+    <div className="gc-world" aria-hidden="true">
+      <div>
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+    </div>
+  )
+}
 
 export function Entry({
   session: s,
@@ -153,7 +194,7 @@ export function Entry({
   return (
     <main className="gc gc-entry" data-admin={admin}>
       <header>
-        <Stamp />
+        {admin && <Stamp />}
         <div className="gc-tools">
           {!admin && <Install />}
           <Languages />
@@ -161,12 +202,9 @@ export function Entry({
         </div>
       </header>
       <div className="gc-entry-grid" data-step={step}>
+        {!admin && <MemberMasthead />}
         <section>
-          <small className="gc-kicker">
-            {admin || step !== "start" || statusOnly
-              ? title
-              : "Gastronomist International"}
-          </small>
+          {admin ? <small className="gc-kicker">{title}</small> : null}
           <h1>{heading}</h1>
           <fieldset key={step} disabled={busy} aria-busy={busy}>
             {step === "apply" ? (
@@ -337,7 +375,10 @@ export function Entry({
               </>
             ) : (
               <>
-                <p>
+                <p
+                  className={entry ? undefined : "gc-serial-note"}
+                  id="gc-entry-hint"
+                >
                   {step === "register"
                     ? t(
                         "Enter your email once to activate your membership.",
@@ -385,11 +426,18 @@ export function Entry({
                     </label>
                   ) : (
                     <label>
-                      {t("Membership code", "Номер участника")}
+                      <span className="sr-only">
+                        {t("Membership code", "Номер участника")}
+                      </span>
                       <span className="gc-key">
                         <HiOutlineIdentification />
                         <input
                           name="serial"
+                          aria-describedby="gc-entry-hint"
+                          placeholder={t(
+                            "Enter your membership code",
+                            "Введите номер участника",
+                          )}
                           value={serial}
                           onChange={(e) =>
                             setSerial(e.target.value.toUpperCase())
@@ -457,16 +505,16 @@ export function Entry({
             </p>
           )}
         </section>
-        <aside className="gc-photo" aria-hidden="true">
-          <div>
-            <small>Gastronomist International</small>
-            <span>
-              {admin
-                ? t("Administration", "Администрация")
-                : t("Lifetime membership", "Бессрочное членство")}
-            </span>
-          </div>
-        </aside>
+        {admin ? (
+          <aside className="gc-photo" aria-hidden="true">
+            <div>
+              <small>Gastronomist International</small>
+              <span>{t("Administration", "Администрация")}</span>
+            </div>
+          </aside>
+        ) : (
+          <World />
+        )}
       </div>
     </main>
   )
