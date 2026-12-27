@@ -1,6 +1,5 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
-import Link from "next/link"
 import * as THREE from "three"
 import { FOUNDER_LAND_DOTS } from "../founder-globe-dots"
 import { useCopy } from "./Common"
@@ -97,8 +96,14 @@ export default function CommandCenter({stats}: {stats?: Record<string,number>}) 
     <div className="gc-command-header"><small>GASTRONOMIST INTERNATIONAL</small><strong>{heading}</strong><span>{stats?t("Executive operations", "Управление организацией"):t("Secure administrator access", "Защищённый вход")}</span></div>
     <div className="gc-command-stage" ref={host} aria-hidden="true" hidden={failed}/>
     {failed && <GoldGlobe paused={paused}/>}
-    <div className="gc-command-footer"><span>{stats?t("Live system data", "Данные системы"):t("Authorized personnel only", "Только для администратора")}</span>{<button type="button" onClick={()=>pause(v=>!v)}>{paused?t("Resume", "Продолжить"):t("Pause", "Пауза")}</button>}</div>
-    {stats&&<div className="gc-command-metrics">{metrics.map(m=><Link key={m.key} href={'/admin/'+m.key}><b>{m.value?.toLocaleString(language)}</b><span>{m.label}</span></Link>)}</div>}
+    {!hasStats && (
+      <div className="gc-command-footer">
+        <span>{t("Authorized personnel only", "Только для администратора")}</span>
+        <button type="button" onClick={() => pause(v => !v)}>
+          {paused ? t("Resume", "Продолжить") : t("Pause", "Пауза")}
+        </button>
+      </div>
+    )}
   </div>
 }
 
