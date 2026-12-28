@@ -218,6 +218,19 @@ function buildEditorialSections(
   content: string[],
   language: EditorialLanguage
 ): EditorialSection[] {
+  // Explicit section headings take precedence for stories that supply them.
+  if (content[0]?.startsWith("## ")) {
+    const sections: EditorialSection[] = []
+    for (const line of content) {
+      if (line.startsWith("## ")) {
+        sections.push({ title: line.slice(3).trim(), paragraphs: [] })
+      } else if (line.trim()) {
+        sections[sections.length - 1].paragraphs.push(line.trim())
+      }
+    }
+    return sections
+  }
+
   const paragraphs = content
     .map((paragraph) => paragraph.trim())
     .filter(Boolean)

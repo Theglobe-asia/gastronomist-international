@@ -27,6 +27,81 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    "slug": "chef-aleksandr-bakharov-from-oryol-to-the-heart-of-yugra",
+    "title": "Chef Aleksandr Bakharov — A Culinary Journey from Oryol to the Heart of Yugra",
+    "description": "From opening T-Bone in Oryol to winning first place in Yugra’s “Best in Profession” competition, Chef Aleksandr Bakharov reflects on 21 years in the kitchen and the mentor who helped shape his career.",
+    "date": "2026-12-28",
+    "banner": "/images/bakharov.png",
+    "author": "Gastronomist International Editorial",
+    "tags": [
+      "Chef Spotlight",
+      "Russia",
+      "Oryol",
+      "Yugra",
+      "Culinary Competitions",
+      "Mentorship"
+    ],
+    "region": "Russia",
+    "content": [
+      "## Chef Spotlight | Russia",
+      "For Chef Aleksandr Bakharov, the kitchen has been a place of discovery, discipline, and personal growth for more than two decades. With 21 years of professional experience, his journey through Russia’s culinary landscape encompasses restaurant ownership, professional competition, mentorship, and a lifelong commitment to mastering his craft.",
+      "## The Foundations of a Culinary Career",
+      "Chef Aleksandr’s professional journey began in Oryol, Russia, where he gained valuable experience working in several establishments, including Riviera, Bristol, Bar 17, and the Krasny Lev beer restaurant.",
+      "His entrepreneurial ambitions eventually led him to establish his own restaurant, T-Bone, giving him firsthand experience in the responsibilities of restaurant ownership and the challenges of bringing a culinary vision to life.",
+      "Throughout these formative years, Chef Aleksandr developed an appreciation for different culinary traditions and the technical skills essential to professional gastronomy.",
+      "## A New Chapter in Northern Russia",
+      "In 2015, Chef Aleksandr embarked on a significant new chapter, relocating to the Khanty-Mansi Autonomous Okrug – Yugra, in northern Russia, where he continues to live and pursue his culinary career.",
+      "The move marked an important turning point in his professional development, opening opportunities to demonstrate his abilities and establish himself within the region’s culinary community.",
+      "## Recognized as the Best in His Profession",
+      "Among the most distinguished milestones of his career was winning first place in Yugra’s regional “Best in Profession” competition in the cook category.",
+      "The achievement represented a significant recognition of his technical abilities, professional experience, and dedication to culinary craftsmanship. His competitive journey subsequently took him to Vologda, where he participated in another professional competition.",
+      "## The Influence of Mentorship",
+      "Behind Chef Aleksandr’s professional development is a deep appreciation for mentorship. He acknowledges Chef Goran Stepanovich as an important figure in shaping his culinary knowledge and practical experience.",
+      "His gratitude reflects one of gastronomy’s most enduring traditions — the transmission of knowledge, technique, and professional values from one chef to another.",
+      "## A Lifelong Commitment to Gastronomy",
+      "After 21 years in the profession, Chef Aleksandr continues to approach cooking with curiosity and enthusiasm. His familiarity with various culinary disciplines inspires him to explore new techniques, broaden his expertise, and continually refine his skills.",
+      "At 43, he remains deeply passionate about his chosen profession, embracing the belief that there is always more to discover, practice, and learn.",
+      "Gastronomist International proudly welcomes Chef Aleksandr Bakharov of Russia to its international culinary community. His journey embodies the values of perseverance, professional development, respect for mentorship, and the pursuit of culinary excellence that unite chefs across borders."
+    ],
+    "translations": {
+      "ru": {
+        "title": "Шеф-повар Александр Бахаров — кулинарный путь из Орла в сердце Югры",
+        "description": "Собственный ресторан «Ти-бон» в Орле, переезд на север и победа на конкурсе «Лучший по профессии» в Югре. Шеф-повар Александр Бахаров рассказывает о 21 годе работы на кухне и о роли наставника в своей жизни.",
+        "author": "Редакция Gastronomist International",
+        "tags": [
+          "В центре внимания",
+          "Россия",
+          "Орёл",
+          "Югра",
+          "Профессиональные конкурсы",
+          "Наставничество"
+        ],
+        "region": "Россия",
+        "content": [
+          "## В центре внимания — шеф-повар | Россия",
+          "Уже больше двух десятилетий кухня для шеф-повара Александра Бахарова остаётся местом, где он открывает для себя новое, учится дисциплине и растёт как профессионал. За 21 год работы он успел открыть собственный ресторан, принять участие в профессиональных конкурсах и многому научиться у наставника. Всё это время Александр продолжает оттачивать своё мастерство.",
+          "## Первые шаги в профессии",
+          "Александр начал свой профессиональный путь в Орле. Он работал в ресторанах «Ривьера» и «Бристоль», в «Баре 17» и пивном ресторане «Красный Лев».",
+          "Желание попробовать себя в предпринимательстве привело Александра к открытию собственного ресторана «Ти-бон». На своём опыте он узнал, какую ответственность несёт ресторатор и сколько труда требуется, чтобы воплотить кулинарный замысел в жизнь.",
+          "Именно в эти годы Александр познакомился с разными кулинарными традициями и освоил приёмы, которые стали основой его профессионального мастерства.",
+          "## Новая глава на севере России",
+          "В 2015 году Александр переехал на север России, в Ханты-Мансийский автономный округ — Югру. Здесь он живёт и работает по сей день.",
+          "Переезд стал поворотным моментом в его карьере. В Югре Александр смог проявить себя и занять своё место в профессиональном сообществе поваров региона.",
+          "## Лучший по профессии в Югре",
+          "Одним из главных достижений Александра стала победа на региональном конкурсе «Лучший по профессии» в Югре. Он занял первое место в номинации «Повар».",
+          "Эта победа стала признанием его мастерства, опыта и преданности профессии. Позднее Александр отправился в Вологду, где принял участие в ещё одном профессиональном конкурсе.",
+          "## Роль наставника",
+          "С особой благодарностью Александр говорит о своём наставнике, шеф-поваре Горане Степановиче. Именно ему Александр во многом обязан своими знаниями и практическим опытом.",
+          "В этой благодарности отражается давняя традиция поварского дела — передавать от мастера к ученику знания, профессиональные приёмы и ценности.",
+          "## Верность профессии",
+          "Даже спустя 21 год работы на кухне Александр сохраняет живой интерес к своему делу. Знакомство с разными направлениями кухни побуждает его осваивать новые техники, расширять кругозор и совершенствовать навыки.",
+          "В свои 43 года Александр по-прежнему увлечён профессией и убеждён, что повару всегда есть чему учиться.",
+          "Gastronomist International с гордостью приветствует шеф-повара Александра Бахарова из России в своём международном кулинарном сообществе. Его путь воплощает ценности, объединяющие поваров разных стран, — настойчивость, стремление к профессиональному росту, уважение к наставникам и любовь к своему делу."
+        ]
+      }
+    }
+  },
+  {
     slug: "chef-alina-sova-bayandina-operational-executive-chef-russian-cuisine-educator",
     title:
       "Chef Alina Sova (Bayandina): Operational Leadership, Education, and Russian Culinary Heritage",
